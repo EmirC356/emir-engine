@@ -1,0 +1,285 @@
+{
+ "id": "demo-gs101-review",
+ "mode": "review",
+ "course": "GS 101",
+ "short": "review",
+ "title": "Review: Weeks 1–3",
+ "heading": "Weeks 1–3, before the final",
+ "file": "GS101 weeks 1–3 (fictional)",
+ "scope": "W1–W3",
+ "quizMinutes": 5,
+ "intro": "<p>A fictional course to show the review mode. Take the recall quiz (or skip it), then pick a mode by the time you have.</p>",
+ "topics": [
+  {
+   "id": "rep",
+   "week": "W1",
+   "title": "Graph representations"
+  },
+  {
+   "id": "bfs",
+   "week": "W2",
+   "title": "BFS"
+  },
+  {
+   "id": "dfs",
+   "week": "W2",
+   "title": "DFS"
+  },
+  {
+   "id": "dij",
+   "week": "W3",
+   "title": "Dijkstra"
+  }
+ ],
+ "quiz": [
+  {
+   "topic": "rep",
+   "pts": 2,
+   "q": "Adjacency matrix vs adjacency list: memory for a graph with $n$ nodes and $m$ edges?",
+   "answer": "Matrix: $O(n^2)$. List: $O(n + m)$.",
+   "rubric": "1 pt each."
+  },
+  {
+   "topic": "bfs",
+   "pts": 2,
+   "q": "Which data structure does BFS use, and what does it compute on an unweighted graph?",
+   "answer": "A queue; the fewest-edge distance from the start to every reachable node.",
+   "rubric": "1 pt queue. 1 pt fewest-edge distances."
+  },
+  {
+   "topic": "dfs",
+   "pts": 2,
+   "q": "Name one problem DFS solves naturally.",
+   "answer": "Cycle detection, topological sort, connected components, reachability (any one).",
+   "rubric": "2 pts any valid problem with a one-line reason; 1 pt name only."
+  },
+  {
+   "topic": "dij",
+   "pts": 2,
+   "q": "Write the relaxation step of Dijkstra.",
+   "answer": "$d(v) \\leftarrow \\min(d(v),\\ d(u) + w(u,v))$",
+   "rubric": "2 pts correct min; 1 pt idea without the formula."
+  }
+ ],
+ "quick": {
+  "intro": "<p>Tiers are invented for the demo. In real use they come from the course's past exams.</p>",
+  "tiers": [
+   {
+    "name": "Almost certain",
+    "note": "every past exam",
+    "items": [
+     {
+      "id": "q-dij",
+      "topic": "dij",
+      "title": "Dijkstra by hand",
+      "week": "W3",
+      "key": "Finalize the smallest tentative distance, relax its edges, repeat.",
+      "formula": "$$d(v) \\leftarrow \\min(d(v),\\ d(u)+w(u,v))$$",
+      "trap": "Fails with negative edges.",
+      "ask": "Fill a distance table step by step.",
+      "cards": [
+       [
+        "Order nodes are finalized?",
+        "By increasing final distance."
+       ],
+       [
+        "Why no negative edges?",
+        "A finalized node could get cheaper later."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Likely",
+    "note": "",
+    "items": [
+     {
+      "id": "q-bfs",
+      "topic": "bfs",
+      "title": "BFS layers",
+      "week": "W2",
+      "key": "Queue; nodes expanded in order found; distance = ring number.",
+      "cards": [
+       [
+        "BFS on weighted graphs?",
+        "Counts edges, ignores weights."
+       ],
+       [
+        "Running time?",
+        "$O(n + m)$"
+       ]
+      ]
+     },
+     {
+      "id": "q-rep",
+      "topic": "rep",
+      "title": "Representations",
+      "week": "W1",
+      "key": "Matrix $O(n^2)$, list $O(n+m)$; list for sparse graphs.",
+      "cards": [
+       [
+        "Edge lookup in a matrix?",
+        "$O(1)$"
+       ],
+       [
+        "Sparse graph: which one?",
+        "Adjacency list."
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "weeks": [
+  {
+   "id": "w1",
+   "label": "W1",
+   "title": "Graphs",
+   "file": "GS101-week1.pdf",
+   "pages": 20,
+   "topics": [
+    "rep"
+   ]
+  },
+  {
+   "id": "w2",
+   "label": "W2",
+   "title": "BFS and DFS",
+   "file": "GS101-week2.pdf",
+   "pages": 22,
+   "topics": [
+    "bfs",
+    "dfs"
+   ]
+  },
+  {
+   "id": "w3",
+   "label": "W3",
+   "title": "Shortest paths",
+   "file": "GS101-week3.pdf",
+   "pages": 24,
+   "topics": [
+    "dij"
+   ]
+  }
+ ],
+ "chunks": [
+  {
+   "id": "medium",
+   "title": "Weeks 1–3 in one chunk",
+   "pages": "W1–W3",
+   "file": "GS101 weeks 1–3",
+   "concepts": [
+    {
+     "id": "m1",
+     "topic": "rep",
+     "title": "Adjacency matrix vs list",
+     "pages": "W1",
+     "plain": "<p>A matrix stores a cell for every pair of nodes; a list stores only the edges that exist. Real graphs are usually sparse, so lists win on memory.</p>",
+     "visual": {
+      "kind": "bars",
+      "title": "Cells stored",
+      "labels": [
+       "matrix  n²",
+       "list  n + m"
+      ],
+      "compute": "[p.n*p.n, p.n + p.m]",
+      "digits": 0,
+      "xl": "entries",
+      "params": [
+       {
+        "id": "n",
+        "label": "nodes n",
+        "min": 10,
+        "max": 1000,
+        "step": 10,
+        "value": 100
+       },
+       {
+        "id": "m",
+        "label": "edges m",
+        "min": 10,
+        "max": 5000,
+        "step": 10,
+        "value": 300
+       }
+      ],
+      "note": "'Matrix uses ' + (v[0]/v[1]).toFixed(1) + '× the memory of the list.'"
+     },
+     "checks": [
+      {
+       "q": "A graph has 1,000 nodes and 2,000 edges. Which representation, and why?",
+       "pts": 2,
+       "answer": "Adjacency list: n + m = 3,000 entries vs n² = 1,000,000.",
+       "rubric": "1 pt list. 1 pt the numbers or sparse argument."
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "topic": "bfs",
+     "title": "BFS",
+     "pages": "W2",
+     "plain": "<p>Queue-based ring-by-ring search; gives fewest-edge distances in $O(n+m)$.</p>",
+     "checks": [
+      {
+       "q": "Why is BFS $O(n + m)$?",
+       "pts": 2,
+       "answer": "Each node is enqueued once and each edge is looked at once (twice if undirected).",
+       "rubric": "1 pt nodes once. 1 pt edges once."
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "topic": "dfs",
+     "title": "DFS",
+     "pages": "W2",
+     "plain": "<p>Stack (or recursion) search that goes as deep as it can before backtracking. Finish order gives a topological sort of a DAG.</p>",
+     "checks": [
+      {
+       "q": "How does DFS detect a cycle in a directed graph?",
+       "pts": 2,
+       "answer": "It finds an edge to a node that is still on the current recursion stack (a back edge).",
+       "rubric": "2 pts back edge to a node on the stack."
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "topic": "dij",
+     "title": "Dijkstra",
+     "pages": "W3",
+     "plain": "<p>Finalize the closest unfinished node, relax its edges, repeat. Needs non-negative weights.</p>",
+     "formula": "$$d(v) \\leftarrow \\min(d(v),\\ d(u)+w(u,v))$$",
+     "checks": [
+      {
+       "q": "Edges A–B 4, A–C 1, C–B 2. Distance A→B?",
+       "pts": 2,
+       "answer": "3, via C (1 + 2).",
+       "rubric": "1 pt 3. 1 pt via C."
+      }
+     ]
+    }
+   ],
+   "production": {
+    "q": "Directed graph: A→B, B→C, C→A, C→D. (a) Does it have a cycle? Show how DFS finds it. (b) Can it be topologically sorted?",
+    "pts": 3,
+    "answer": "(a) Yes: DFS from A goes A→B→C, then C→A points to A, which is still on the stack: back edge, cycle A→B→C→A. (b) No: only DAGs have a topological order.",
+    "rubric": "2 pts back edge to a node on the stack. 1 pt no topological sort."
+   },
+   "review": {
+    "formulas": [
+     "Matrix $O(n^2)$ · list $O(n+m)$",
+     "BFS, DFS: $O(n+m)$",
+     "Relax: $d(v) \\leftarrow \\min(d(v), d(u)+w(u,v))$"
+    ],
+    "points": [
+     "BFS = fewest edges · Dijkstra = least weight (w ≥ 0) · DFS = structure (cycles, order)"
+    ]
+   }
+  }
+ ]
+}

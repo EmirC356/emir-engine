@@ -1,0 +1,11 @@
+# private decks built from course material or graded work
+decks-private/
+# build and check output
+out/
+shots/
+__pycache__/
+*.pyc
+.DS_Store
+
+# personal notes for Claude
+CLAUDE.local.md

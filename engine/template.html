@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/katex.min.css">
+<style>
+/* VOICE a quiet study bench for long sessions: calm ground, one bright highlighter, nothing decorative
+   IDEA a lab notebook page: warm paper by day, graphite by night, a chartreuse highlighter marking what to act on
+   PICTURE each concept's working visual (diagram, plot, heatmap, matrix pipeline) drawn large inside its sheet
+   COLOUR paper #f5f3ee / graphite #151514, ink, chartreuse highlighter, orange for queries, violet only for traps
+   TYPE Fraunces for titles, IBM Plex Sans for reading, IBM Plex Mono for numbers, KaTeX for math
+   LAYOUT one centred 860px reading column; outline drawer on demand; visuals full column width */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f3ee,#151514);--panel:light-dark(#fffefa,#1d1d1b);--zone:light-dark(#ecebe3,#262624);--line:light-dark(#dcd9cf,#34332f);
+--ink:light-dark(#1c1b18,#ecebe5);--soft:light-dark(#5f5c54,#a9a69c);
+--acc:light-dark(#4d6b00,#c8ef3a);--accInk:light-dark(#ffffff,#151514);--accZone:light-dark(#eef5d6,#2a3112);
+--q:light-dark(#c2410c,#ff8f52);
+--ok:light-dark(#157f3b,#4ade80);--okZone:light-dark(#e7f6ec,#16281c);
+--part:light-dark(#9a6700,#facc15);--partZone:light-dark(#fbf3dc,#2d2712);
+--bad:light-dark(#be123c,#fb7185);--badZone:light-dark(#fde8ec,#2f1a1e);
+--trap:light-dark(#6d28d9,#b9a2ff);--trapZone:light-dark(#f1ebff,#241d36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.015em;line-height:1.1;margin:0}
+.mono,code{font-family:"IBM Plex Mono",ui-monospace,monospace}
+button{font:inherit;cursor:pointer;color:inherit}
+.top{position:relative;z-index:12;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1180px;margin:0 auto;padding:14px max(3vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:end}
+.top h1{font-size:clamp(22px,2.6vw,30px)}
+.src{font:14px "IBM Plex Mono",monospace;color:var(--soft);margin-top:4px}
+.src b{color:var(--ink);font-weight:500}
+.prog{display:flex;gap:18px;align-items:center;font-size:13px;color:var(--soft)}
+.prog .m{display:grid;gap:4px;min-width:110px}
+.prog .m span{display:flex;justify-content:space-between;gap:8px}
+.prog .m b{color:var(--ink);font:500 13px "IBM Plex Mono",monospace}
+.prog .t{height:6px;border-radius:3px;background:var(--zone);overflow:hidden}
+.prog .t i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.tabs{grid-column:1/-1;display:flex;gap:2px;overflow-x:auto;margin-top:8px}
+.tabs a,.tabs span{flex:none;padding:10px 14px 9px;font-size:14px;white-space:nowrap;text-decoration:none;border-bottom:3px solid transparent}
+.tabs a{color:var(--ink)}
+.tabs a:hover{background:var(--zone)}
+.tabs a.on{border-bottom-color:var(--acc);font-weight:600}
+.tabs span{color:var(--soft);opacity:.7}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:500}
+.btn:hover{border-color:var(--soft)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.btn.sm{min-height:38px;padding:5px 12px;font-size:15px}
+.btn.stuck{border-color:var(--bad);color:var(--bad);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ico{width:18px;height:18px;vertical-align:-4px}
+.layout{max-width:1180px;margin:0 auto;padding:28px max(3vw,16px) 140px;display:grid;grid-template-columns:minmax(0,860px);justify-content:center;gap:36px}
+.layout.withrail{grid-template-columns:230px minmax(0,860px)}
+.rail{display:none;position:sticky;top:20px;align-self:start;flex-direction:column;gap:2px}
+.withrail .rail{display:flex}
+.rail a{display:flex;gap:10px;align-items:center;color:var(--ink);text-decoration:none;padding:8px 10px;border-radius:8px;font-size:14.5px;line-height:1.35}
+.rail a:hover{background:var(--zone)}
+.rail a.cur{background:var(--zone);font-weight:600}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.dot.half{border-color:var(--acc);background:linear-gradient(90deg,var(--acc) 50%,transparent 50%)}
+.dot.done{border-color:var(--ok);background:var(--ok)}
+.status{font-size:14px;color:var(--soft);margin:0 0 14px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:28px;overflow:hidden}
+.sheet>header{padding:22px 26px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.sheet>header h2{font-size:clamp(24px,2.8vw,32px)}
+.pg{font:500 14px "IBM Plex Mono",monospace;color:var(--soft);white-space:nowrap}
+.step{padding:22px 26px;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.lbl{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--soft);margin:0 0 10px}
+.plain p{margin:.45em 0}
+.trap{border:1px solid color-mix(in srgb,var(--trap) 45%,transparent);border-left:5px solid var(--trap);background:var(--trapZone);padding:12px 16px;border-radius:10px;margin:14px 0;font-size:16px}
+.trap b{color:var(--trap)}
+.rep{border-left:5px solid var(--acc);background:var(--accZone);padding:12px 16px;border-radius:10px;font-size:16px}
+.fig{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:14px;overflow-x:auto}
+.fig.mm{display:flex;justify-content:center;min-height:200px}
+.fig.mm svg{max-width:100%;height:auto}
+.fig.pl{padding:6px}
+.cap{font-size:15px;color:var(--soft);margin-top:10px}
+.stepbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.stepnote{margin-top:10px;padding:12px 16px;border-radius:10px;background:var(--zone);font-size:16px;min-height:48px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 22px;margin-top:14px}
+.ctrls label{display:grid;gap:2px;font-size:14px;color:var(--soft)}
+.ctrls label b{color:var(--ink);font:600 15px "IBM Plex Mono",monospace}
+.ctrls label.tog{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+.ctrls label.tog input{width:22px;height:22px;accent-color:var(--acc)}
+input[type=range]{width:100%;height:30px;accent-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+.formula{background:var(--zone);padding:14px 18px;border-radius:10px;overflow-x:auto;margin:8px 0;font-size:18px;line-height:2}
+.formula .katex-display{margin:.3em 0}
+.katex{font-size:1.08em}
+.locked{color:var(--soft);display:flex;gap:10px;align-items:center}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0;background:var(--panel)}
+.q .meta{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;font-size:14px;color:var(--soft);margin-bottom:8px}
+.q .meta b{color:var(--ink)}
+.q .prompt{margin-bottom:12px}
+.q textarea{width:100%;min-height:100px;font:17px/1.5 "IBM Plex Sans",sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.timer{font:500 14px "IBM Plex Mono",monospace;white-space:nowrap}
+.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 16px;margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--zone);font-size:15px}
+.check label{display:flex;gap:10px;align-items:flex-start}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}
+.res{margin-top:12px;border-radius:10px;padding:14px 16px;font-size:16px;white-space:pre-wrap;border-left:5px solid}
+.res.ok{background:var(--okZone);border-color:var(--ok)}
+.res.part{background:var(--partZone);border-color:var(--part)}
+.res.bad{background:var(--badZone);border-color:var(--bad)}
+.res .sc{display:block;font:650 22px Fraunces,serif;margin-bottom:4px}
+.res .when{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}
+.hint{margin-top:10px;padding:12px 16px;border-radius:10px;background:var(--zone)}
+details.model{margin-top:10px}
+details.model summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:36px;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;font:17px "IBM Plex Sans",sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px}
+.thread{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.thread .u{align-self:flex-end;background:var(--zone);padding:8px 14px;border-radius:12px;max-width:85%}
+.thread .a{white-space:pre-wrap;padding:8px 14px;border-left:3px solid var(--acc)}
+.thread .a .pin{display:block;margin-top:8px}
+.notes div{padding:8px 12px;background:var(--zone);border-radius:8px;margin-top:6px;white-space:pre-wrap;font-size:15px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 30px}
+.op .nm{font-weight:600;margin-bottom:8px}
+.op .eq{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.mx{display:grid;justify-items:center;gap:6px}
+.mx .box{display:flex;align-items:center;justify-content:center;border:2px solid var(--soft);background:var(--zone);border-radius:6px;font:600 16px "IBM Plex Mono",monospace;padding:4px}
+.mx.out .box{border-color:var(--acc);background:var(--accZone)}
+.mx .n{font-size:17px}
+.op .sym{font:600 22px "IBM Plex Mono",monospace;color:var(--soft)}
+.total{margin-top:18px;padding:12px 16px;border-radius:10px;background:var(--zone);font-size:16px}
+.total b{font:600 18px "IBM Plex Mono",monospace}
+.pipe{display:flex;flex-wrap:wrap;gap:18px 14px;align-items:flex-start}
+.stage{border:2px solid var(--line);border-radius:12px;padding:10px 12px 12px;background:var(--panel);transition:border-color .2s}
+.stage.cur{border-color:var(--acc);box-shadow:0 0 0 3px var(--accZone)}
+.stage.hid{opacity:.0;pointer-events:none}
+.stage h4{margin:0 0 8px;font:600 15px "IBM Plex Sans",sans-serif;color:var(--soft)}
+.stage table{width:auto;font:500 19px "IBM Plex Mono",monospace}
+.stage th,.stage td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}
+.stage th{font:500 14px "IBM Plex Mono",monospace;color:var(--soft);text-align:center}
+.stage tr.foot td{border-top:2px solid var(--soft);font-weight:600}
+.arrow{align-self:center;font:600 24px "IBM Plex Mono",monospace;color:var(--soft)}
+.flow{display:flex;gap:10px;flex-wrap:wrap}
+.flow .st{flex:1 1 140px;border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.flow .st.on{border-color:var(--acc);background:var(--accZone)}
+.flow .st b{display:block;font-family:Fraunces,serif;font-size:18px;margin-bottom:2px}
+.tl .it{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl .it b{font:650 20px Fraunces,serif}
+.side{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .25s;z-index:30;display:flex;flex-direction:column}
+.side.open{transform:none}
+.side header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.side header h2{font-size:22px}
+.side .ctx{font-size:14px;color:var(--soft);padding:8px 20px 0}
+.side .body{flex:1;overflow-y:auto;padding:10px 20px}
+.side .foot{padding:12px 20px;border-top:1px solid var(--line)}
+.fab{position:fixed;right:max(2vw,14px);bottom:max(2vw,14px);z-index:20;min-height:50px;padding:10px 20px;border-radius:25px;border:0;background:var(--acc);color:var(--accInk);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.small{font-size:14px;color:var(--soft)}
+.fig.mm.wide{overflow-x:auto}.fig.mm.wide svg{min-width:var(--mw)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 4px;font-size:14.5px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px}.legend .sw{width:22px;height:14px;border:3px solid;border-radius:4px;display:inline-block}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px 18px;margin:0}
+.facts div{border-left:3px solid var(--line);padding:2px 0 2px 10px}.facts dt{font:600 12.5px "IBM Plex Mono",monospace;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}.facts dd{margin:3px 0 0;font-size:15.5px}
+.stp{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+.stp.built{background:var(--okZone);border-color:var(--ok)}.stp.partial{background:var(--partZone);border-color:var(--part)}.stp.designed{border-style:dashed;border-color:var(--soft);color:var(--soft)}.stp.missing{background:var(--badZone);border-color:var(--bad)}
+.mine{font:600 12.5px "IBM Plex Mono",monospace;color:var(--acc);border:1px solid var(--acc);padding:2px 8px;border-radius:999px}
+.ck td:first-child{min-width:160px}.ck td{vertical-align:top}.ck .say{color:var(--soft);font-size:14.5px;margin-top:4px}
+.navc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+.chip{padding:6px 12px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--zone);color:var(--soft)}
+.chip.solid,.tb.solid{background:var(--okZone);border-color:var(--ok);color:var(--ink)}
+.chip.shaky,.tb.shaky{background:var(--partZone);border-color:var(--part);color:var(--ink)}
+.chip.gone,.tb.gone{background:var(--badZone);border-color:var(--bad);color:var(--ink)}
+.tb{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.mode{display:flex;flex-direction:column;gap:6px;padding:18px 18px 20px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+.mode:hover{border-color:var(--acc);transform:translateY(-2px)}
+.mode .t{font:600 15px "IBM Plex Mono",monospace;color:var(--acc)}
+.mode b{font:650 23px Fraunces,Georgia,serif;letter-spacing:-.01em}
+.mode .d{font-size:15px;color:var(--soft);line-height:1.45}
+.qh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:8px}
+.qh h3{font:650 22px Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
+.likely{border-left:5px solid var(--q);background:color-mix(in srgb,var(--q) 9%,var(--panel));padding:10px 14px;border-radius:10px;margin:12px 0;font-size:16px}
+.likely b{color:var(--q)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:12px}
+.card{text-align:left;border:1px dashed var(--soft);border-radius:10px;padding:12px 14px;background:var(--bg);min-height:64px;font-size:16px;line-height:1.45}
+.card .f{display:block}.card .h{display:block;font-size:13px;color:var(--soft);margin-top:6px}
+.card .b{display:none}
+.card.flip{border-style:solid;border-color:var(--acc);background:var(--accZone)}
+.card.flip .f{color:var(--soft);font-size:14px;margin-bottom:4px}.card.flip .h{display:none}.card.flip .b{display:block}
+.cdwn{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.cdwn .cd{font:600 28px "IBM Plex Mono",monospace}
+.cdwn .cd.over{color:var(--bad)}
+.wk{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 14px;align-items:baseline}
+.wk h3{font:650 22px Fraunces,Georgia,serif;margin:0}
+.tierh{font:600 14px "IBM Plex Mono",monospace;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:1100px){.layout.withrail{grid-template-columns:minmax(0,860px)}.withrail .rail{position:fixed;top:0;left:0;height:100%;width:min(300px,85%);z-index:25;background:var(--panel);border-right:1px solid var(--line);padding:16px;overflow-y:auto;box-shadow:12px 0 32px rgba(0,0,0,.18)}}
+@media (max-width:600px){.arrow{flex-basis:100%;text-align:center;transform:rotate(90deg);height:24px}body{font-size:16px}.top .in{grid-template-columns:minmax(0,1fr)}.prog{justify-content:space-between}.step,.sheet>header{padding:16px}.q{padding:14px}.stage table{font-size:16px}.tl .it{grid-template-columns:70px minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div>
+      <h1 id="deckTitle"></h1>
+      <div class="src" id="srcLine"></div>
+    </div>
+    <div class="prog">
+      <div class="m"><span><span id="cLab">This chunk</span> <b id="cPct">0%</b></span><div class="t"><i id="cBar"></i></div></div>
+      <div class="m"><span><span id="dLab">Deck</span> <b id="dPct">0%</b></span><div class="t"><i id="dBar"></i></div></div>
+      <button class="btn sm" id="railBtn" aria-pressed="false" aria-controls="rail">Outline</button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Chunks"></nav>
+  </div>
+</header>
+<div class="layout" id="layout">
+  <nav class="rail" id="rail" aria-label="Concepts"></nav>
+  <main id="main"><p class="status" id="status"></p><div id="content"></div></main>
+</div>
+<button class="fab" id="fab" aria-controls="side">Quick question</button>
+<aside class="side" id="side" aria-label="Quick questions">
+  <header><h2>Quick question</h2><button class="btn sm" id="sideClose">Close</button></header>
+  <div class="ctx" id="sideCtx"></div>
+  <div class="body"><div class="thread" id="sideThread"></div></div>
+  <div class="foot">
+    <form class="ask" id="sideForm"><input id="sideIn" placeholder="What is λ here? Why the log?" autocomplete="off"><button class="btn pri">Ask</button></form>
+    <div class="small" style="margin-top:6px">Side answers never touch your grades. Pin one to keep it with the concept.</div>
+  </div>
+</aside>
+
+<script src="lib/katex.min.js"></script>
+<script src="lib/auto-render.min.js"></script>
+<script type="application/json" id="deck-data">__DECK_JSON__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('deck-data').textContent);
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON = {
+  spk: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  mic: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  lock: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
+};
+const CHECK_ITEMS = ['Every part answered', 'Final value / fix stated', 'Givens reread', 'Result sanity-checked'];
+const STUCK_AFTER = 300;
+const css = v => getComputedStyle(document.body).getPropertyValue(v).trim() || '#888';
+const col = v => { const t = document.createElement('span'); t.style.color = `var(${v})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); const m = c.match(/[\d.]+/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(x => Math.round(+x).toString(16).padStart(2, '0')).join('') : c; };
+const math = el => { try { window.renderMathInElement && renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} };
+
+/* ---------- lazy libraries (shipped as the page's own files) ---------- */
+const libs = {};
+const lib = src => libs[src] || (libs[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
+let mmReady = null;
+function mermaidReady() {
+  return mmReady || (mmReady = lib('lib/mermaid.min.js').then(() => { window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', fontFamily: 'IBM Plex Sans, sans-serif',
+    themeVariables: { fontSize: '19px', primaryColor: col('--panel'), primaryBorderColor: col('--soft'), primaryTextColor: col('--ink'), lineColor: col('--soft'), textColor: col('--ink'), edgeLabelBackground: col('--bg'), clusterBkg: col('--zone'), clusterBorder: col('--line') },
+    flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 54, rankSpacing: 70, padding: 18 } }); return window.mermaid; }));
+}
+const plotlyReady = () => lib('lib/plotly.min.js').then(() => window.Plotly);
+
+/* ---------- storage ---------- */
+const S = { progress: {}, notes: {}, unlocked: {} };
+const UI = (() => { try { return JSON.parse(localStorage.getItem('sp-ui') || '{}'); } catch (e) { return {}; } })();
+const saveUI = () => { try { localStorage.setItem('sp-ui', JSON.stringify(UI)); } catch (e) {} };
+let db = null, sample = null, tts = null, dict = null;
+const LS = 'sp:' + D.id;
+let lsT = null;
+function lsSave() { clearTimeout(lsT); lsT = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }, 300); }
+function lsLoad() { try { const v = JSON.parse(localStorage.getItem(LS) || 'null'); if (v) { Object.assign(S.progress, v.progress || {}); Object.assign(S.notes, v.notes || {}); Object.assign(S.unlocked, v.unlocked || {}); } } catch (e) {} }
+const writing = {};
+async function put(path, body) {
+  lsSave();
+  if (!db) return;
+  if (writing[path]) { writing[path].next = JSON.parse(JSON.stringify(body)); return; }
+  writing[path] = {};
+  let b = JSON.parse(JSON.stringify(body));
+  while (b) {
+    try { await db.doc(path).set(b); } catch (e) { setStatus('Saved on this device only (' + (e.code || 'error') + ').'); }
+    b = writing[path].next; writing[path].next = null;
+  }
+  delete writing[path];
+}
+function setStatus(t) { $('#status').textContent = t; }
+function qrec(qid) { return S.progress[qid] || (S.progress[qid] = { qid, attempts: [], best: 0 }); }
+
+/* ---------- model helpers ---------- */
+const chunks = D.chunks || [];
+const route = () => { const h = location.hash.slice(1); const byChunk = chunks.find(c => c.id === h); if (byChunk) return byChunk; const owner = chunks.find(c => c.concepts.some(k => k.id === h) || ['warm', 'prod', 'review'].includes(h) && c === C); return owner || C || chunks[0]; };
+let C = null;
+function allQ(ch) {
+  const out = [];
+  if (ch.warmup) out.push({ ...ch.warmup, id: ch.id + '.warm', kind: 'warmup' });
+  for (const k of ch.concepts) {
+    if (k.meaning) out.push({ id: k.id + '.mean', kind: 'meaning' });
+    if (k.worked) out.push({ id: k.id + '.work', kind: 'worked' });
+    (k.checks || []).forEach((q, i) => out.push({ id: k.id + '.chk' + i, kind: 'check' }));
+  }
+  if (ch.production) out.push({ id: ch.id + '.prod', kind: 'production' });
+  return out;
+}
+const tried = qid => (S.progress[qid]?.attempts || []).length > 0;
+function conceptState(k) {
+  const ids = [k.meaning ? k.id + '.mean' : null, k.worked ? k.id + '.work' : null, ...(k.checks || []).map((_, i) => k.id + '.chk' + i)].filter(Boolean);
+  const n = ids.filter(tried).length;
+  return n === 0 ? '' : n === ids.length ? 'done' : 'half';
+}
+function chunkPct(ch) { const ids = allQ(ch).filter(q => q.kind !== 'meaning' && q.kind !== 'warmup').map(q => q.id); return ids.length ? Math.round(100 * ids.filter(tried).length / ids.length) : 0; }
+function deckPct() { const total = (D.plan || []).reduce((a, p) => a + p.n, 0) || 1; let done = 0; for (const ch of chunks) { const p = (D.plan || []).find(x => x.id === ch.id); done += (p ? p.n : 0) * chunkPct(ch) / 100; } return Math.round(100 * done / total); }
+function plainText(html) { const t = document.createElement('div'); t.innerHTML = html || ''; return t.textContent.replace(/\s+/g, ' ').trim(); }
+const conceptText = k => plainText((k.plain || '') + ' ' + (k.formula || '')).slice(0, 2500);
+
+/* ---------- Claude calls ---------- */
+function parseJSON(t) { const m = String(t).match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : t); }
+async function gradeAnswer(q, answer, unsure) {
+  if (!sample) throw { code: 'unavailable' };
+  const k = q.concept;
+  const prompt = `You grade a university student's exam-prep answer. Be strict like the course professor and specific to what THIS student wrote. Quote their own words. Never be encouraging or vague. Math may be written in LaTeX between $ signs.
+Course: ${D.course}. Source: ${C.file || D.file}, slides ${k ? k.pages : C.pages}.
+Concept: ${k ? plainText(k.title) : 'chunk ' + C.title}
+Concept summary: ${k ? conceptText(k) : ''}
+Question (${q.pts || 1} pts): ${plainText(q.q)}
+Model answer: ${plainText(q.answer)}
+Rubric: ${plainText(q.rubric || '')}
+Student marked "unsure": ${unsure ? 'yes' : 'no (counts as confident)'}
+Student answer:
+"""${answer}"""
+Rules: award points only per rubric. If a sub-part is missing say which. If the final value/fix is missing, say so. Find the FIRST step where the reasoning breaks.
+Return ONLY JSON: {"score":number,"max":${q.pts || 1},"verdict":"correct|partial|wrong","right":"what is correct, quoting them, max 40 words, empty if nothing","broke":"the exact step or claim where it went wrong, quoting them, max 50 words, empty if fully correct","error_type":"none|concept gap|mechanics|slip|missing part|format|illusion of knowing","fix":"the specific correction, max 60 words"}`;
+  const r = await sample(prompt, { modelTier: 'default' });
+  const j = parseJSON(r.text);
+  j.score = Math.max(0, Math.min(Number(j.score) || 0, q.pts || 1)); j.max = q.pts || 1;
+  return j;
+}
+
+/* ---------- visual kit ---------- */
+const fn = (args, body) => { try { return new Function(...args, body); } catch (e) { return () => null; } };
+const V = {};
+function ctrlsFor(spec, onChange) {
+  const box = document.createElement('div'); box.className = 'ctrls';
+  const p = {};
+  (spec.params || []).forEach(s => {
+    p[s.id] = s.value;
+    const l = document.createElement('label');
+    l.innerHTML = `<span>${esc(s.label)}: <b></b></span><input type="range" min="${s.min}" max="${s.max}" step="${s.step || 1}" value="${s.value}" aria-label="${esc(s.label)}">`;
+    const b = $('b', l), inp = $('input', l);
+    const show = () => { b.textContent = s.fmt ? fn(['v'], 'return ' + s.fmt)(p[s.id]) : p[s.id]; };
+    show();
+    inp.addEventListener('input', () => { p[s.id] = Number(inp.value); show(); onChange(); });
+    box.appendChild(l);
+  });
+  (spec.toggles || []).forEach(s => {
+    p[s.id] = !!s.value;
+    const l = document.createElement('label'); l.className = 'tog';
+    l.innerHTML = `<input type="checkbox" ${s.value ? 'checked' : ''}> ${esc(s.label)}`;
+    $('input', l).addEventListener('change', e => { p[s.id] = e.target.checked; onChange(); });
+    box.appendChild(l);
+  });
+  return { box, p };
+}
+function stepper(el, n, onStep, labels) {
+  const bar = document.createElement('div'); bar.className = 'stepbar';
+  bar.innerHTML = `<button class="btn sm">Previous</button><button class="btn sm pri">${labels?.next || 'Next step'}</button><button class="btn sm">Show all</button><span class="small"></span>`;
+  const note = document.createElement('div'); note.className = 'stepnote';
+  el.appendChild(bar); el.appendChild(note);
+  let at = -1;
+  const go = i => { at = Math.max(-1, Math.min(n - 1, i)); bar.querySelector('.small').textContent = `${at + 1} / ${n}`; onStep(at, note); math(note); };
+  bar.children[0].onclick = () => go(at - 1); bar.children[1].onclick = () => go(at + 1); bar.children[2].onclick = () => go(n - 1);
+  go(-1);
+}
+const plotBase = () => ({ paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: 'IBM Plex Sans, sans-serif', size: 15, color: col('--ink') }, margin: { l: 70, r: 24, t: 16, b: 76 },
+  xaxis: { gridcolor: col('--line'), zerolinecolor: col('--soft'), linecolor: col('--line') }, yaxis: { gridcolor: col('--line'), zerolinecolor: col('--soft'), linecolor: col('--line') }, showlegend: true, legend: { orientation: 'h', y: 1.12, x: 0 } });
+const PCFG = { displayModeBar: false, responsive: true };
+const palette = () => [col('--acc'), col('--q'), col('--ok'), col('--trap')];
+V.plot = async (el, s) => {
+  const fig = document.createElement('div'); fig.className = 'fig pl'; fig.style.height = (s.height || 400) + 'px'; el.appendChild(fig);
+  const curves = (s.curves || []).map(c => ({ ...c, f: fn(['x', 'p'], 'return ' + c.f) }));
+  const { box, p } = ctrlsFor(s, () => draw()); el.appendChild(box);
+  const P = await plotlyReady();
+  const draw = () => {
+    const pal = palette(); const xs = [...Array(241)].map((_, i) => s.x[0] + (s.x[1] - s.x[0]) * i / 240);
+    const tr = curves.map((c, i) => ({ x: xs, y: xs.map(x => c.f(x, p)), mode: 'lines', name: c.label, line: { width: 4, color: c.color || pal[i % 4] } }));
+    const ann = [];
+    (s.marks || []).forEach(mk => { const x = fn(['p'], 'return ' + mk.x)(p); const c = curves[mk.curve || 0]; const y = c.f(x, p);
+      tr.push({ x: [x], y: [y], mode: 'markers', marker: { size: 14, color: col('--ink') }, showlegend: false, hoverinfo: 'x+y' });
+      ann.push({ x, y, text: fn(['p', 'x', 'y'], 'return ' + mk.label)(p, x, y), showarrow: true, arrowhead: 0, ax: 40, ay: -46, font: { size: 15 }, bgcolor: col('--panel'), bordercolor: col('--line'), borderpad: 6 }); });
+    const L = plotBase(); L.xaxis.title = { text: s.xl || '' }; L.yaxis.title = { text: s.yl || '' }; L.xaxis.range = s.x; L.yaxis.range = s.y; L.annotations = ann;
+    P.react(fig, tr, L, PCFG);
+  };
+  draw();
+};
+V.bars = async (el, s) => {
+  const fig = document.createElement('div'); fig.className = 'fig pl'; fig.style.height = Math.max(260, 46 * s.labels.length + 80) + 'px'; el.appendChild(fig);
+  const comp = fn(['p'], 'return (' + s.compute + ')'); const note = s.note ? fn(['p', 'v'], 'return (' + s.note + ')') : null;
+  const { box, p } = ctrlsFor(s, () => draw()); el.appendChild(box);
+  const nt = document.createElement('div'); nt.className = 'stepnote'; if (note) el.appendChild(nt);
+  const P = await plotlyReady();
+  const draw = () => {
+    const v = comp(p) || []; const mx = Math.max(...v);
+    const L = plotBase(); L.showlegend = false; L.margin.l = Math.min(280, Math.max(80, 14 + 8.6 * Math.max(...s.labels.map(x => String(x).length)))); L.xaxis.range = [0, s.max || mx * 1.15]; L.yaxis.autorange = 'reversed'; L.xaxis.title = { text: s.xl || 'weight' };
+    P.react(fig, [{ type: 'bar', orientation: 'h', x: v, y: s.labels, text: v.map(x => x.toFixed(s.digits ?? 2)), textposition: 'outside', cliponaxis: false, marker: { color: v.map(x => x === mx ? col('--acc') : col('--soft')) }, hovertemplate: '%{y}: %{x:.3f}<extra></extra>' }], L, PCFG);
+    if (note) nt.textContent = note(p, v);
+  };
+  draw();
+};
+V.heatmap = async (el, s) => {
+  const fig = document.createElement('div'); fig.className = 'fig pl'; fig.style.height = (s.height || 420) + 'px'; el.appendChild(fig);
+  const comp = fn(['p'], 'return (' + s.compute + ')'); const note = s.note ? fn(['p', 'z'], 'return (' + s.note + ')') : null;
+  const { box, p } = ctrlsFor(s, () => draw()); el.appendChild(box);
+  const nt = document.createElement('div'); nt.className = 'stepnote'; if (note) el.appendChild(nt);
+  const P = await plotlyReady();
+  const draw = () => {
+    const z = comp(p) || [[]];
+    const L = plotBase(); L.showlegend = false; L.margin = { l: 96, r: 20, t: 20, b: 90 }; L.yaxis.autorange = 'reversed'; L.xaxis.side = 'bottom'; L.xaxis.title = { text: s.xl || '' }; L.yaxis.title = { text: s.yl || '' };
+    const zm = s.zmax ?? 1, dg = s.digits ?? 2, hi = col('--accInk'), lo = col('--ink');
+    L.annotations = z.flatMap((row, i) => row.map((v, j) => ({ x: s.cols[j], y: s.rows[i], text: Number(v).toFixed(dg), showarrow: false, font: { size: 17, family: 'IBM Plex Mono, monospace', color: v / zm > 0.5 ? hi : lo } })));
+    P.react(fig, [{ type: 'heatmap', z, x: s.cols, y: s.rows, zmin: 0, zmax: s.zmax ?? 1, colorscale: [[0, col('--zone')], [1, col('--acc')]], showscale: false, hovertemplate: '%{y} → %{x}: %{z:.3f}<extra></extra>', xgap: 3, ygap: 3 }], L, PCFG);
+    if (note) nt.textContent = note(p, z);
+  };
+  draw();
+};
+const mmLabel = t => '"' + String(t).replace(/"/g, '#quot;') + '"';
+const SHAPE = { round: ['(', ')'], box: ['[', ']'], diamond: ['{', '}'], queue: ['[[', ']]'], db: ['[(', ')]'], pill: ['([', '])'], hex: ['{{', '}}'] };
+const TONES = { llm: '--trap', code: '--soft', tool: '--ok', human: '--q', doc: '--part', q: '--q', out: '--ok' };
+function mermaidDef(s, cur, dir) {
+  let d = `flowchart ${dir}\n`;
+  const node = n => { const [a, b] = SHAPE[n.shape] || SHAPE.round; return `${n.id}${a}${mmLabel(n.label)}${b}`; };
+  const inG = new Set((s.groups || []).flatMap(g => g.nodes));
+  s.nodes.filter(n => !inG.has(n.id)).forEach(n => { d += `  ${node(n)}\n`; });
+  (s.groups || []).forEach(g => { d += `  subgraph ${g.id}[${mmLabel(g.label)}]\n`; g.nodes.forEach(id => { const n = s.nodes.find(x => x.id === id); if (n) d += `    ${node(n)}\n`; }); d += `  end\n`; });
+  (s.edges || []).forEach(e => { const ar = e.dotted ? '-.->' : e.thick ? '==>' : '-->'; d += `  ${e.a} ${ar}${e.label ? '|' + mmLabel(e.label) + '|' : ''} ${e.b}\n`; });
+  Object.entries(TONES).forEach(([tn, v]) => { if (tn === 'q' || tn === 'out') return; const ids = s.nodes.filter(n => n.tone === tn); if (!ids.length) return;
+    d += `  classDef ${tn} stroke:${col(v)},stroke-width:3px\n  classDef ${tn}P stroke:${col(v)},stroke-width:3px,stroke-dasharray:7 5\n`;
+    const solid = ids.filter(n => n.status !== 'planned').map(n => n.id), dash = ids.filter(n => n.status === 'planned').map(n => n.id);
+    if (solid.length) d += `  class ${solid.join(',')} ${tn}\n`; if (dash.length) d += `  class ${dash.join(',')} ${tn}P\n`; });
+  (s.groups || []).forEach(g => { if (g.dashed) d += `  style ${g.id} stroke-dasharray:7 5\n`; });
+  const q = s.nodes.filter(n => n.tone === 'q').map(n => n.id), o = s.nodes.filter(n => n.tone === 'out').map(n => n.id);
+  d += `  classDef q stroke:${col('--q')},stroke-width:3px\n  classDef out stroke:${col('--ok')},stroke-width:3px\n  classDef cur fill:${col('--acc')},color:${col('--accInk')},stroke:${col('--acc')},stroke-width:3px\n`;
+  if (q.length) d += `  class ${q.join(',')} q\n`; if (o.length) d += `  class ${o.join(',')} out\n`;
+  if (cur.length) d += `  class ${cur.join(',')} cur\n`;
+  return d;
+}
+let mmN = 0;
+async function mmRender(fig, def) { const m = await mermaidReady(); try { const { svg } = await m.render('mm' + (++mmN), def); fig.innerHTML = svg; } catch (e) { console.error('mermaid', e && e.message); fig.textContent = 'Diagram failed to render.'; } }
+V.graph = async (el, s) => {
+  const fig = document.createElement('div'); fig.className = 'fig mm'; el.appendChild(fig);
+  if (s.minWidth) { fig.classList.add('wide'); fig.style.setProperty('--mw', s.minWidth + 'px'); }
+  const dir = () => (fig.clientWidth < 560 ? (s.dirNarrow || 'TB') : (s.dir || 'LR'));
+  if (!(s.steps || []).length) { await mmRender(fig, mermaidDef(s, [], dir())); return; }
+  stepper(el, s.steps.length, (at, note) => { mmRender(fig, mermaidDef(s, at >= 0 ? s.steps[at].on || [] : [], dir())); note.innerHTML = at < 0 ? (s.intro || 'Press <b>Next step</b> to walk through it. The highlighted box is the current step.') : (s.steps[at].title ? `<b>${s.steps[at].title}.</b> ` : '') + s.steps[at].text; });
+  if (s.legend) { const lg = document.createElement('div'); lg.className = 'legend'; lg.innerHTML = s.legend.map(([tn, lab]) => `<span><i class="sw" style="border-color:var(${TONES[tn] || '--soft'})${tn === 'planned' ? ';border-style:dashed' : ''}"></i>${lab}</span>`).join(''); el.insertBefore(lg, fig.nextSibling); }
+};
+V.mermaid = async (el, s) => { const fig = document.createElement('div'); fig.className = 'fig mm'; el.appendChild(fig); await mmRender(fig, s.def); };
+V.shapes = (el, s) => {
+  const fig = document.createElement('div'); fig.className = 'fig'; el.appendChild(fig);
+  const { box, p } = ctrlsFor(s, () => draw()); el.appendChild(box);
+  const val = d => typeof d === 'number' ? d : (p[d] ?? fn(['p'], 'with(p){return (' + d + ')}')(p));
+  const px = n => Math.min(190, Math.round(34 + 24 * Math.log2(1 + n)));
+  const lab = d => typeof d === 'number' ? String(d) : (s.names?.[d] || d);
+  const mx = (dims, name, out) => { const r = val(dims[0]), c = val(dims[1]); return `<div class="mx${out ? ' out' : ''}"><div class="n">${name ? '$' + name + '$' : ''}</div><div class="box" style="width:${px(c)}px;height:${px(r)}px">${r}×${c}</div><div class="small mono">${esc(lab(dims[0]))} × ${esc(lab(dims[1]))}</div></div>`; };
+  const draw = () => {
+    let h = '<div class="ops">';
+    for (const o of s.ops) h += `<div class="op"><div class="nm">${o.label}</div><div class="eq">${o.a ? mx(o.a, o.an) : ''}${o.b ? `<span class="sym">${o.sym || '·'}</span>` + mx(o.b, o.bn) : ''}<span class="sym">=</span>${mx(o.out, o.outn, true)}</div>${o.note ? `<div class="small" style="margin-top:6px">${o.note}</div>` : ''}</div>`;
+    h += '</div>';
+    if (s.total) h += `<div class="total">${esc(s.total.label)}: <b>${Number(fn(['p'], 'with(p){return (' + s.total.expr + ')}')(p)).toLocaleString('en-US')}</b></div>`;
+    fig.innerHTML = h; math(fig);
+  };
+  draw();
+};
+V.matrices = (el, s) => {
+  const fig = document.createElement('div'); fig.className = 'fig'; el.appendChild(fig);
+  fig.innerHTML = '<div class="pipe">' + s.stages.map((st, i) => (i ? '<span class="arrow" aria-hidden="true">→</span>' : '') + `<div class="stage hid" data-i="${i}"><h4>${st.title}</h4><table><thead><tr><th></th>${st.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${st.cells.map((r, ri) => `<tr><th>${esc(st.rows[ri] ?? '')}</th>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}${st.foot ? `<tr class="foot"><th>${esc(st.foot.label)}</th>${st.foot.cells.map(c => `<td>${esc(c)}</td>`).join('')}</tr>` : ''}</tbody></table></div>`).join('') + '</div>';
+  math(fig);
+  const stages = [...fig.querySelectorAll('.stage')], arrows = [...fig.querySelectorAll('.arrow')];
+  stepper(el, s.stages.length, (at, note) => {
+    stages.forEach((st, i) => { st.classList.toggle('hid', i > at); st.classList.toggle('cur', i === at); });
+    arrows.forEach((a, i) => a.style.visibility = i < at ? 'visible' : 'hidden');
+    note.innerHTML = at < 0 ? (s.intro || 'Press <b>Next step</b> to compute it stage by stage.') : (s.stages[at].note || '');
+  });
+};
+V.flow = (el, s) => {
+  const fig = document.createElement('div'); fig.className = 'fig'; el.appendChild(fig);
+  fig.innerHTML = `<div class="flow">${s.steps.map(x => `<div class="st"><b>${esc(x.label)}</b>${esc(x.sub || '')}</div>`).join('')}</div>`;
+  const sts = [...fig.querySelectorAll('.st')];
+  stepper(el, s.steps.length, (at, note) => { sts.forEach((x, i) => x.classList.toggle('on', i === at)); note.innerHTML = at < 0 ? (s.intro || 'Press <b>Next step</b> to follow one token through.') : esc(s.steps[at].detail || ''); });
+};
+V.compare = (el, s) => { const fig = document.createElement('div'); fig.className = 'scroll'; el.appendChild(fig); fig.innerHTML = `<table><thead><tr>${s.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; };
+V.timeline = (el, s) => { const fig = document.createElement('div'); fig.className = 'tl'; el.appendChild(fig); fig.innerHTML = s.items.map(x => `<div class="it"><b>${esc(x.t)}</b><div><div style="font-weight:600">${x.label}</div><div class="small">${x.note || ''}</div></div></div>`).join(''); };
+V.custom = (el, s) => { const b = document.createElement('div'); b.innerHTML = s.html || ''; el.appendChild(b); try { fn(['el', 'spec', 'Plotly', 'mermaidReady'], s.js || '')(b, s, window.Plotly, mermaidReady); } catch (e) { b.textContent = 'Visual failed to load.'; } };
+
+/* ---------- question block ---------- */
+function qBlock(q) {
+  const el = document.createElement('div'); el.className = 'q'; el.id = 'q-' + q.id.replace(/\./g, '-');
+  const r = qrec(q.id); r.kind = q.kind; r.chunk = C.id; r.concept = q.concept ? q.concept.id : null; r.pts = q.pts || 1;
+  const needsCheck = !['meaning', 'warmup', 'quiz', 'defense'].includes(q.kind);
+  const kindLab = { defense: 'Instructor asks', quiz: 'Recall', warmup: 'Warm-up', meaning: 'Meaning check', worked: 'Your turn', check: 'Checkpoint', production: 'Production question' }[q.kind];
+  el.innerHTML = `<div class="meta"><span><b>${kindLab}</b>${q.tag ? ' · ' + esc(q.tag) : ''} · ${q.pts || 1} pt${(q.pts || 1) > 1 ? 's' : ''}</span><span class="timer">0:00</span></div>
+  <div class="prompt">${q.q}</div>
+  <textarea aria-label="Your answer" placeholder="${q.kind === 'meaning' || q.kind === 'quiz' ? 'From memory, in your own words' : q.kind === 'defense' ? 'Answer as you would out loud: claim, then evidence' : 'Write your full answer, every part'}"></textarea>
+  <div class="row"><button class="btn sm" data-a="unsure" aria-pressed="false" title="Mark as unsure. Unmarked answers count as confident.">?</button><button class="btn sm" data-a="mic" hidden>${ICON.mic} Dictate</button><button class="btn sm" data-a="stuck" hidden>Stuck</button><span class="small" data-a="saved"></span></div>
+  ${needsCheck ? `<div class="check">${CHECK_ITEMS.map(t => `<label><input type="checkbox"> ${t}</label>`).join('')}</div>` : ''}
+  <div class="row"><button class="btn pri" data-a="grade" disabled>Grade my answer</button><span class="small" data-a="why"></span></div>
+  <div data-a="hints"></div><div data-a="out"></div>`;
+  const ta = $('textarea', el), timer = $('.timer', el), gradeB = $('[data-a=grade]', el), why = $('[data-a=why]', el), stuckB = $('[data-a=stuck]', el), unsureB = $('[data-a=unsure]', el), micB = $('[data-a=mic]', el), out = $('[data-a=out]', el), savedL = $('[data-a=saved]', el);
+  let unsure = false, secs = 0, tick = null, stuckN = 0;
+  const last = r.attempts[r.attempts.length - 1];
+  ta.value = r.draft ?? (last ? last.answer : '');
+  const startTimer = () => { if (tick) return; tick = setInterval(() => { if (!el.isConnected) { clearInterval(tick); return; } secs++; timer.textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+    if (secs === STUCK_AFTER) { stuckB.hidden = false; stuckB.classList.add('stuck'); stuckB.textContent = '5 min in. Stuck? Switch format'; } }, 1000); };
+  const stopTimer = () => { clearInterval(tick); tick = null; };
+  ta.addEventListener('focus', startTimer);
+  let dirty = false;
+  ta.addEventListener('input', () => { r.draft = ta.value; dirty = true; lsSave(); refresh(); if (q.hint && secs > 20) stuckB.hidden = false; });
+  ta.addEventListener('blur', () => { if (dirty) { dirty = false; put('progress/' + q.id, r); savedL.textContent = 'Draft saved'; } });
+  const boxes = [...el.querySelectorAll('.check input')];
+  boxes.forEach(b => b.addEventListener('change', refresh));
+  function refresh() { const has = ta.value.trim().length > 1, ok = boxes.every(b => b.checked); gradeB.disabled = !(has && ok); why.textContent = !has ? '' : !ok ? 'Tick the finishing check first.' : ''; }
+  refresh();
+  unsureB.onclick = () => { unsure = !unsure; unsureB.classList.toggle('on', unsure); unsureB.setAttribute('aria-pressed', unsure); unsureB.textContent = unsure ? '? unsure' : '?'; };
+  if (dict) { micB.hidden = false; micB.onclick = () => startDictation(ta, micB); }
+  stuckB.onclick = () => {
+    stuckN++; r.stuck = (r.stuck || 0) + 1;
+    const d = document.createElement('div'); d.className = 'hint';
+    if (stuckN === 1 && q.hint) d.innerHTML = '<b>Hint.</b> ' + q.hint;
+    else if (q.step) d.innerHTML = '<b>Worked step.</b> ' + q.step;
+    else d.innerHTML = '<b>Model answer.</b> ' + q.answer + '<div class="small">Rewrite it in your own words, then grade that.</div>';
+    $('[data-a=hints]', el).appendChild(d); math(d);
+    if (stuckN >= 2 || (!q.step && stuckN >= 1)) stuckB.hidden = true;
+    put('progress/' + q.id, r);
+  };
+  function showResult(att) {
+    out.innerHTML = '';
+    if (att.score === undefined) return;
+    const b = document.createElement('div'); const full = att.score >= att.max;
+    b.className = 'res ' + (full ? 'ok' : att.score > 0 ? 'part' : 'bad');
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = `${att.score}/${att.max}` + (att.error && att.error !== 'none' ? ' · ' + att.error : ''); b.appendChild(sc);
+    const w = document.createElement('span'); w.className = 'when'; w.textContent = 'Graded ' + new Date(att.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + (r.attempts.length > 1 ? ` · attempt ${r.attempts.length}, best ${r.best}/${att.max}` : ''); b.appendChild(w);
+    const fb = att.fb || {}; const parts = [];
+    if (!full && !att.unsure) parts.push('Confident miss: you did not mark this "?".');
+    if (fb.right) parts.push('Right: ' + fb.right); if (fb.broke) parts.push('Broke at: ' + fb.broke); if (fb.fix) parts.push('Fix: ' + fb.fix);
+    if (fb.self) parts.push('Self-checked against the model answer.');
+    b.appendChild(document.createTextNode(parts.join('\n')));
+    out.appendChild(b);
+    const md = document.createElement('details'); md.className = 'model'; md.innerHTML = `<summary>Model answer</summary><div style="margin-top:6px">${q.answer}</div>`; out.appendChild(md); math(md);
+    const again = document.createElement('button'); again.className = 'btn sm'; again.textContent = 'Try again'; again.style.marginTop = '10px';
+    again.onclick = () => { ta.value = ''; r.draft = ''; boxes.forEach(x => x.checked = false); out.innerHTML = ''; secs = 0; stuckN = 0; gradeB.textContent = 'Grade my answer'; refresh(); ta.focus(); };
+    out.appendChild(again);
+  }
+  if (last && last.score !== undefined) { showResult(last); gradeB.textContent = 'Grade again'; }
+  gradeB.onclick = async () => {
+    stopTimer(); gradeB.disabled = true; gradeB.textContent = 'Grading…';
+    const answer = ta.value.trim().slice(0, 4000);
+    const att = { t: new Date().toISOString(), answer, unsure, secs, stuck: stuckN };
+    const save = () => { r.attempts.push(att); r.best = Math.max(r.best || 0, att.score || 0); r.updated = att.t; r.draft = answer; put('progress/' + q.id, r); showResult(att); paintProgress(); el.dispatchEvent(new CustomEvent('graded', { bubbles: true, detail: { q, att } })); gradeB.textContent = 'Grade again'; refresh(); };
+    try {
+      const g = await gradeAnswer(q, answer, unsure);
+      Object.assign(att, { score: g.score, max: g.max, error: g.error_type, verdict: g.verdict, fb: { right: g.right, broke: g.broke, fix: g.fix } });
+      save();
+    } catch (e) {
+      out.innerHTML = `<div class="res part"><span class="sc">Self-check</span>Grading by Claude isn't available in this view. Open the model answer, then score yourself.</div><details class="model" open><summary>Model answer</summary><div style="margin-top:6px">${q.answer}</div></details>`; math(out);
+      const sb = document.createElement('div'); sb.className = 'row';
+      for (let i = 0; i <= (q.pts || 1); i++) { const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = i + ' pt'; b.onclick = () => { Object.assign(att, { score: i, max: q.pts || 1, fb: { self: true } }); save(); }; sb.appendChild(b); }
+      out.appendChild(sb); gradeB.textContent = 'Grade my answer';
+    }
+  };
+  return el;
+}
+
+/* ---------- dictation + read-aloud ---------- */
+let dictTarget = null, dictBtn = null;
+function startDictation(ta, btn) { if (dictBtn === btn) { dict.stop().catch(() => {}); return; } dictTarget = ta; dictBtn = btn; dict.start().catch(e => { if (e && e.code === 'not_granted') document.querySelectorAll('[data-a=mic]').forEach(b => b.hidden = true); }); }
+function readAloud(text, btn) { if (!tts) return; if (btn.classList.contains('on')) { tts.stop(); return; } document.querySelectorAll('[data-a=spk].on').forEach(b => b.classList.remove('on')); btn.classList.add('on'); tts.speak(text, { rate: 1 }).catch(() => {}).finally(() => btn.classList.remove('on')); }
+
+/* ---------- ask threads ---------- */
+async function askThread(k, thread, input, side) {
+  const text = input.value.trim(); if (!text) return; input.value = '';
+  const u = document.createElement('div'); u.className = 'u'; u.textContent = text; thread.appendChild(u);
+  const a = document.createElement('div'); a.className = 'a'; a.textContent = 'Thinking…'; thread.appendChild(a);
+  const hist = thread._hist || (thread._hist = []);
+  const sys = side
+    ? `Quick side question from a student studying "${plainText(k.title)}" (${D.course}, ${D.file}, slides ${k.pages}). Concept context: ${conceptText(k)}\nAnswer in at most 80 words, plain words, define any symbol you use. No preamble, no markdown.`
+    : `You are tutoring a student on one concept. Course ${D.course}; source ${D.file}, slides ${k.pages}. Concept: ${plainText(k.title)}. Context: ${conceptText(k)}\nAnswer the student's question specifically, at most 150 words. Intuition before formulas; define every symbol; if the question shows a misconception, name it. Plain text, no markdown.`;
+  const msgs = hist.length ? [...hist.slice(-8), { role: 'user', content: text }] : [{ role: 'user', content: sys + '\n\nQuestion: ' + text }];
+  if (hist.length) msgs[0] = { role: 'user', content: sys + '\n\nEarlier question: ' + msgs[0].content.replace(/^[\s\S]*\n\nQuestion: /, '') };
+  try {
+    if (!sample) throw { code: 'unavailable' };
+    const r = await sample(msgs, { modelTier: side ? 'quick' : 'default', cache: false, onText: ({ text: t }) => { a.textContent = t; } });
+    a.textContent = r.text; hist.push(msgs[msgs.length - 1], { role: 'assistant', content: r.text });
+    const pin = document.createElement('button'); pin.className = 'btn sm pin'; pin.textContent = 'Pin to concept notes';
+    pin.onclick = () => { const n = S.notes[k.id] || (S.notes[k.id] = { items: [] }); n.items.push({ q: text, a: r.text, t: new Date().toISOString() }); put('notes/' + k.id, n); pin.remove(); renderNotes(k); };
+    a.appendChild(pin);
+  } catch (e) { a.textContent = 'Claude is not available in this view, so questions can\'t be answered here.'; }
+}
+function renderNotes(k) {
+  const box = document.getElementById('notes-' + k.id); if (!box) return;
+  const items = S.notes[k.id]?.items || [];
+  box.innerHTML = items.length ? '<div class="lbl" style="margin-top:12px">Pinned notes</div>' : '';
+  items.forEach(n => { const d = document.createElement('div'); d.textContent = n.q + '\n→ ' + n.a; box.appendChild(d); });
+}
+
+/* ---------- render ---------- */
+const trapsAt = (k, where) => (k.traps || []).filter(t => t.at === where).map(t => `<div class="trap"><b>${t.label || 'Trap.'}</b> ${t.text}</div>`).join('');
+function renderConcept(k, i) {
+  const sec = document.createElement('section'); sec.className = 'sheet'; sec.id = k.id;
+  const meaningPassed = () => { const r = S.progress[k.id + '.mean']; return !k.meaning || (r && (r.best >= (k.meaning.pts || 1) || r.attempts.length >= 2)) || S.unlocked[k.id]; };
+  sec.innerHTML = `<header><h2>${i + 1}. ${k.title}</h2><span class="pg">${pgLab(k.pages)}${badge(k.topic)}${k.mine ? ' <span class="mine">yours</span>' : ''}${k.status ? ` <span class="stp ${k.status}">${STL[k.status] || k.status}</span>` : ''}</span></header>
+  ${(k.facts || []).length ? `<div class="step"><dl class="facts">${k.facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${b}</dd></div>`).join('')}</dl></div>` : ''}
+  ${k.repeat ? `<div class="step"><div class="rep"><b>Worked repetition.</b> ${k.repeat}</div></div>` : ''}
+  <div class="step plain"><div class="lbl">In plain words <button class="btn sm" data-a="spk" hidden>${ICON.spk} Listen</button></div>${k.plain}${trapsAt(k, 'plain')}</div>
+  ${k.visual ? `<div class="step"><div class="lbl">${esc(k.visual.title || 'See it')}</div><div data-v></div>${k.visual.caption ? `<div class="cap">${k.visual.caption}</div>` : ''}${trapsAt(k, 'visual')}</div>` : ''}
+  ${k.meaning ? `<div class="step" data-s="mean"><div class="lbl">Meaning check</div></div>` : ''}
+  ${k.formula || k.symbols ? `<div class="step"><div class="lbl">Notation</div><div data-n></div></div>` : ''}
+  ${k.worked ? `<div class="step" data-s="work"><div class="lbl">Worked example</div>${k.worked.given ? `<div class="formula" style="font-size:17px;line-height:1.7">${k.worked.given}</div>` : ''}${trapsAt(k, 'worked')}</div>` : ''}
+  ${(k.checks || []).length ? `<div class="step" data-s="chk"><div class="lbl">Checkpoint</div>${trapsAt(k, 'check')}</div>` : ''}
+  <div class="step"><div class="lbl">Ask about this concept</div><form class="ask"><input placeholder="Ask anything about this concept" autocomplete="off"><button class="btn pri">Ask</button></form><div class="thread"></div><div class="notes" id="notes-${k.id}"></div></div>`;
+  math(sec);
+  if (k.visual) { const vb = $('[data-v]', sec); Promise.resolve().then(() => V[k.visual.kind](vb, k.visual)).catch(() => { vb.textContent = 'Visual failed to load.'; }); }
+  const spk = $('[data-a=spk]', sec); if (tts) { spk.hidden = false; spk.onclick = () => readAloud(k.read || plainText(k.plain), spk); }
+  if (k.meaning) $('[data-s=mean]', sec).appendChild(qBlock({ ...k.meaning, id: k.id + '.mean', kind: 'meaning', concept: k }));
+  const nota = $('[data-n]', sec);
+  const paintNota = () => { if (!nota) return;
+    if (meaningPassed()) { nota.innerHTML = (k.formula ? `<div class="formula">${k.formula}</div>` : '') + (k.symbols ? `<div class="scroll"><table><thead><tr><th>Symbol</th><th>Means</th><th>Shape / range</th></tr></thead><tbody>${k.symbols.map(s => `<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2] || ''}</td></tr>`).join('')}</tbody></table></div>` : '') + trapsAt(k, 'notation'); math(nota); }
+    else { nota.innerHTML = `<div class="locked">${ICON.lock} Pass the meaning check first. The notation stays hidden until you can say what the core quantity means.</div><button class="btn sm" style="margin-top:10px">Show anyway</button>`; $('button', nota).onclick = () => { S.unlocked[k.id] = true; lsSave(); paintNota(); }; } };
+  paintNota();
+  sec.addEventListener('graded', e => { if (e.detail.q.kind === 'meaning') paintNota(); });
+  if (k.worked) $('[data-s=work]', sec).appendChild(qBlock({ ...k.worked, id: k.id + '.work', kind: 'worked', concept: k }));
+  (k.checks || []).forEach((q, j) => $('[data-s=chk]', sec).appendChild(qBlock({ ...q, id: k.id + '.chk' + j, kind: 'check', concept: k })));
+  const form = $('form.ask', sec), th = $('.thread', sec);
+  form.addEventListener('submit', e => { e.preventDefault(); askThread(k, th, $('input', form), false); });
+  sec.querySelectorAll('.q').forEach(math);
+  return sec;
+}
+function renderReview(ch) {
+  const sec = document.createElement('section'); sec.className = 'sheet'; sec.id = 'review';
+  const core = allQ(ch).filter(q => q.kind === 'check' || q.kind === 'production');
+  const open = S.unlocked['review:' + ch.id] || core.every(q => tried(q.id));
+  sec.innerHTML = `<header><h2>Review sheet</h2><span class="pg">skim at the end</span></header><div class="step" data-r></div>`;
+  const box = $('[data-r]', sec);
+  if (!open) { box.innerHTML = `<div class="locked">${ICON.lock} Unlocks when every checkpoint and the production question has an attempt (${core.filter(q => tried(q.id)).length}/${core.length}).</div><button class="btn sm" style="margin-top:10px">Unlock now (logged as skipped)</button>`;
+    $('button', box).onclick = () => { S.unlocked['review:' + ch.id] = true; put('progress/' + ch.id + '.review', { qid: ch.id + '.review', skippedUnlock: new Date().toISOString(), attempts: [] }); sec.replaceWith(renderReview(ch)); }; }
+  else { box.innerHTML = (ch.review?.formulas || []).map(f => `<div class="formula">${f}</div>`).join('') + (ch.review?.points || []).map(p => `<p>${p}</p>`).join(''); math(box); }
+  return sec;
+}
+function paintProgress() {
+  if (!C) return;
+  const [p, d] = REVIEW ? rvPcts() : PROJECT ? pjPcts() : [chunkPct(C), deckPct()];
+  $('#cPct').textContent = p + '%'; $('#cBar').style.width = p + '%'; $('#dPct').textContent = d + '%'; $('#dBar').style.width = d + '%';
+  document.querySelectorAll('#rail a[data-k]').forEach(a => { const k = C.concepts.find(x => x.id === a.dataset.k); if (k) a.querySelector('.dot').className = 'dot ' + conceptState(k); });
+}
+function paintRail() { const on = !!UI.outline && !$('#railBtn').hidden; $('#layout').classList.toggle('withrail', on); $('#railBtn').classList.toggle('on', on); $('#railBtn').setAttribute('aria-pressed', on); }
+function render() {
+  if (REVIEW) return renderRV();
+  if (PROJECT) return renderPJ();
+  C = route(); if (!C) { $('#content').textContent = 'No chunks built yet.'; return; }
+  document.title = `${D.course} ${D.short || ''} p${C.pages}`.trim();
+  $('#deckTitle').textContent = `${D.course} · ${D.title}`;
+  $('#srcLine').innerHTML = `Source <b>${esc(D.file)}</b> · slides <b>p${esc(C.pages)}</b> · ${esc(C.title)}`;
+  $('#tabs').innerHTML = (D.plan || []).map(p => chunks.find(c => c.id === p.id) ? `<a href="#${p.id}" class="${p.id === C.id ? 'on' : ''}">p${p.pages} · ${esc(p.title)}</a>` : `<span title="Not built yet">p${p.pages} · ${esc(p.title)}</span>`).join('');
+  $('#rail').innerHTML = (C.warmup ? `<a href="#warm"><span class="dot"></span>Warm-up</a>` : '') + C.concepts.map((k, i) => `<a href="#${k.id}" data-k="${k.id}"><span class="dot"></span>${i + 1}. ${esc(plainText(k.title))}</a>`).join('') + (C.production ? `<a href="#prod"><span class="dot"></span>Production question</a>` : '') + `<a href="#review"><span class="dot"></span>Review sheet</a>`;
+  const m = $('#content'); m.innerHTML = '';
+  if (C.warmup) { const w = document.createElement('section'); w.className = 'sheet'; w.id = 'warm'; w.innerHTML = `<header><h2>Warm-up</h2><span class="pg">something you know</span></header><div class="step"></div>`; $('.step', w).appendChild(qBlock({ ...C.warmup, id: C.id + '.warm', kind: 'warmup', concept: null })); m.appendChild(w); }
+  C.concepts.forEach((k, i) => { m.appendChild(renderConcept(k, i)); renderNotes(k); });
+  if (C.production) { const pr = document.createElement('section'); pr.className = 'sheet'; pr.id = 'prod'; pr.innerHTML = `<header><h2>Production question</h2><span class="pg">attempt before any answer unlocks</span></header><div class="step"></div>`; $('.step', pr).appendChild(qBlock({ ...C.production, id: C.id + '.prod', kind: 'production', concept: null })); m.appendChild(pr); }
+  m.appendChild(renderReview(C));
+  paintProgress(); paintRail(); watchConcepts();
+}
+let obs = null, curK = null;
+function watchConcepts() {
+  if (obs) obs.disconnect();
+  obs = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { curK = C.concepts.find(k => k.id === e.target.id) || curK; document.querySelectorAll('#rail a').forEach(a => a.classList.toggle('cur', a.dataset.k === curK?.id)); $('#sideCtx').textContent = curK ? 'About: ' + plainText(curK.title) + ' (p' + curK.pages + ')' : ''; } }); }, { rootMargin: '-30% 0px -60% 0px' });
+  C.concepts.forEach(k => { const n = document.getElementById(k.id); if (n) obs.observe(n); });
+}
+
+
+/* ---------- review mode: old content. Start → recall quiz (or skip) → pick a mode by time ---------- */
+const REVIEW = D.mode === 'review';
+const pgLab = pg => /^\d/.test(String(pg)) ? 'p' + pg : String(pg);
+const RVK = { id: 'review', title: D.title, pages: D.scope || '', plain: D.intro || '' };
+const RVIEWS = ['start', 'quiz', 'quick', 'medium', 'detailed'];
+const MODES = [
+  { id: 'quick', time: '10 min', name: 'Before the exam', d: 'One screen: the key idea, formula, trap and likeliest question for every topic, ranked by how likely it is to come up.' },
+  { id: 'medium', time: '~1 hour', name: 'Whole scope, one chunk', d: 'One concept per topic: plain words, a visual where it helps, the formula, one graded recall check.' },
+  { id: 'detailed', time: 'per week', name: 'Detailed', d: 'One chunk per week with the full teaching flow: meaning check, worked example, checkpoints.' }];
+let RV = null, RV_CH = null, cdT = null;
+const hasMode = id => id === 'quick' ? !!(D.quick?.tiers || []).length : id === 'medium' ? chunks.some(c => c.id === 'medium') : id === 'detailed' ? !!(D.weeks || []).length : true;
+const quizQ = () => D.quiz || [];
+const topicOf = id => (D.topics || []).find(t => t.id === id);
+function rvRoute() {
+  const h = location.hash.slice(1) || 'start';
+  if (h === 'medium') { const mc = chunks.find(c => c.id === 'medium'); return mc ? { v: 'medium', ch: mc } : { v: 'start' }; }
+  if (RVIEWS.includes(h)) return { v: h };
+  const ch = chunks.find(c => c.id === h) || chunks.find(c => c.concepts.some(k => k.id === h)) || (['prod', 'review'].includes(h) && RV_CH ? RV_CH : null);
+  if (ch) return { v: ch.id === 'medium' ? 'medium' : 'week', ch, anchor: ch.id === h ? null : h };
+  if (/^qc-/.test(h)) return { v: 'quick', anchor: h };
+  if (/^q-qz-/.test(h)) return { v: 'quiz', anchor: h };
+  return { v: 'start' };
+}
+const rvState = () => S.unlocked['rv:quiz'] || S.progress['rv.quiz']?.state || (quizQ().some(q => tried('qz.' + q.topic)) ? 'started' : '');
+function topicState(t) { const r = S.progress['qz.' + t]; if (!r || !(r.attempts || []).some(a => a.score !== undefined)) return ''; const f = (r.best || 0) / (r.pts || 1); return f >= 0.8 ? 'solid' : f > 0 ? 'shaky' : 'gone'; }
+const TS = { solid: 'Solid in quiz', shaky: 'Shaky in quiz', gone: 'Missed in quiz' };
+function badge(t) { const s = t && REVIEW ? topicState(t) : ''; return s ? ` <span class="tb ${s}">${TS[s]}</span>` : ''; }
+const quickIds = () => (D.quick?.tiers || []).flatMap(tr => tr.items.flatMap(it => (it.cards || []).map((_, i) => it.id + '.' + i)));
+function rvPcts() {
+  const qs = quizQ(), pts = qs.reduce((a, q) => a + (q.pts || 1), 0) || 1;
+  const d = Math.round(100 * qs.reduce((a, q) => a + (S.progress['qz.' + q.topic]?.best || 0), 0) / pts);
+  let p = 0;
+  if (RV === 'quick') { const ids = quickIds(); p = ids.length ? Math.round(100 * ids.filter(i => S.unlocked['qc:' + i]).length / ids.length) : 0; }
+  else if ((RV === 'medium' || RV === 'week') && C) p = chunkPct(C);
+  else p = Math.round(100 * qs.filter(q => tried('qz.' + q.topic)).length / (qs.length || 1));
+  return [p, d];
+}
+function setQuiz(state) { S.unlocked['rv:quiz'] = state; put('progress/rv.quiz', { qid: 'rv.quiz', state, t: new Date().toISOString(), attempts: [] }); }
+function chipsHTML(ids) { return `<div class="chips">${ids.map(id => { const t = topicOf(id), x = topicState(id); return `<span class="chip ${x}" title="${esc(TS[x] || 'Not answered in the quiz')}">${esc(t ? t.title : id)}</span>`; }).join('')}</div>`; }
+function rvStart(m) {
+  const qs = quizQ(), st = rvState(), n = qs.filter(q => tried('qz.' + q.topic)).length;
+  const s = document.createElement('section'); s.className = 'sheet'; s.id = 'start';
+  s.innerHTML = `<header><h2>${esc(D.heading || D.title)}</h2><span class="pg">${esc(D.scope || '')}</span></header>
+  ${D.intro ? `<div class="step plain">${D.intro}</div>` : ''}
+  <div class="step"><div class="lbl">1 · Recall quiz</div>
+    <p style="margin-top:0">${qs.length} short questions, one per topic, about ${D.quizMinutes || 12} minutes. Answer from memory and press <b>?</b> when unsure. It shows what's gone; you still pick the mode.</p>
+    ${st ? chipsHTML((D.topics || []).map(t => t.id)) + `<p class="small">${st === 'skipped' && !n ? 'Quiz skipped.' : `Answered ${n}/${qs.length}.`} Green solid · amber shaky · rose missed · grey not answered. The same tags show on each topic in every mode.</p>` : ''}
+    <div class="row">${st ? `<a class="btn sm" href="#quiz">${n < qs.length ? 'Continue the quiz' : 'Review or retake the quiz'}</a>` : `<a class="btn pri" href="#quiz">Start the quiz</a><button class="btn" data-a="skip">Skip the quiz</button>`}</div></div>
+  <div class="step"><div class="lbl">2 · Pick by the time you have</div>
+    ${st ? `<div class="modes">${MODES.filter(x => hasMode(x.id)).map(x => `<a class="mode" href="#${x.id}"><span class="t">${x.time}</span><b>${x.name}</b><span class="d">${x.d}</span></a>`).join('')}</div>` : `<div class="locked">${ICON.lock} The modes appear after the quiz, or when you skip it.</div>`}</div>`;
+  const sk = $('[data-a=skip]', s); if (sk) sk.onclick = () => { setQuiz('skipped'); renderRV(); };
+  math(s); m.appendChild(s);
+}
+function rvQuiz(m) {
+  const s = document.createElement('section'); s.className = 'sheet'; s.id = 'quiz';
+  s.innerHTML = `<header><h2>Recall quiz</h2><span class="pg">from memory · ${quizQ().length} questions</span></header><div class="step small" style="font-size:15px">No notes, no slides. A blank answer is useful data too: write what you remember, press <b>?</b> if unsure, and grade each one. Then go back to Start.</div><div class="step" data-qz></div><div class="step"><div class="row"><button class="btn pri" data-a="fin">Done: show my results</button><span class="small">You can stop part-way; unanswered topics stay grey.</span></div></div>`;
+  const box = $('[data-qz]', s);
+  quizQ().forEach(q => { const t = topicOf(q.topic); box.appendChild(qBlock({ ...q, id: 'qz.' + q.topic, kind: 'quiz', tag: (t ? t.week + ' · ' + t.title : q.topic), concept: { id: 'qz.' + q.topic, title: t ? t.title : q.topic, pages: t ? t.week : '', plain: q.answer } })); });
+  $('[data-a=fin]', s).onclick = () => { setQuiz('done'); location.hash = 'start'; };
+  math(s); m.appendChild(s);
+}
+function rvQuick(m) {
+  const Q = D.quick || {};
+  const head = document.createElement('section'); head.className = 'sheet'; head.id = 'quick-top';
+  head.innerHTML = `<header><h2>10-minute sheet</h2><span class="pg">${esc(D.scope || '')}</span></header><div class="step">${Q.intro || ''}<div class="cdwn" style="margin-top:12px"><button class="btn pri" data-a="go">Start 10:00</button><span class="cd">10:00</span><span class="small">Flip each card after you've said the answer in your head.</span></div></div>`;
+  m.appendChild(head);
+  const cd = $('.cd', head), go = $('[data-a=go]', head);
+  go.onclick = () => { clearInterval(cdT); let left = 600; go.textContent = 'Restart'; cdT = setInterval(() => { if (!cd.isConnected) { clearInterval(cdT); return; } left--; const a = Math.abs(left); cd.textContent = (left < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); cd.classList.toggle('over', left < 0); }, 1000); };
+  (Q.tiers || []).forEach(tr => {
+    const s = document.createElement('section'); s.className = 'sheet';
+    s.innerHTML = `<header><h2>${esc(tr.name)}</h2><span class="pg">${esc(tr.note || '')}</span></header>` + tr.items.map(it => `<div class="step" id="qc-${it.id}"><div class="qh"><h3>${it.title}</h3><span class="pg">${esc(it.week || '')}</span>${badge(it.topic)}</div>
+      <div>${it.key}</div>${it.formula ? `<div class="formula">${it.formula}</div>` : ''}${it.trap ? `<div class="trap"><b>Trap.</b> ${it.trap}</div>` : ''}${it.ask ? `<div class="likely"><b>Likely asked as:</b> ${it.ask}</div>` : ''}
+      ${(it.cards || []).length ? `<div class="cards">${it.cards.map((c, i) => `<button class="card${S.unlocked['qc:' + it.id + '.' + i] ? ' flip' : ''}" data-c="${it.id}.${i}" aria-pressed="false"><span class="f">${c[0]}</span><span class="h">Say it, then tap to check</span><span class="b">${c[1]}</span></button>`).join('')}</div>` : ''}</div>`).join('');
+    s.querySelectorAll('.card').forEach(b => b.onclick = () => { b.classList.toggle('flip'); b.setAttribute('aria-pressed', b.classList.contains('flip')); S.unlocked['qc:' + b.dataset.c] = 1; lsSave(); paintProgress(); });
+    math(s); m.appendChild(s);
+  });
+}
+function rvDetailed(m) {
+  const s = document.createElement('section'); s.className = 'sheet'; s.id = 'detailed';
+  s.innerHTML = `<header><h2>Detailed: one chunk per week</h2><span class="pg">full teaching flow</span></header>` + (D.weeks || []).map(w => {
+    const ch = chunks.find(c => c.id === w.id);
+    return `<div class="step"><div class="wk"><h3>${esc(w.label)} · ${esc(w.title)}</h3><span class="pg">${esc(w.pages ? w.pages + ' slides' : '')}</span></div>${chipsHTML(w.topics || [])}
+      ${ch ? `<div class="row"><a class="btn pri sm" href="#${w.id}">Open ${esc(w.label)}</a><span class="small">${chunkPct(ch)}% attempted</span></div>` : `<p class="small" style="margin:6px 0 0">Not built yet. Ask Claude: <code>review detailed ${esc(D.course.replace(/\s+/g, ''))} ${esc(w.label)}</code> to add it to this page.</p>`}</div>`; }).join('');
+  math(s); m.appendChild(s);
+}
+function rvChunk(m) {
+  if (C.warmup) { const w = document.createElement('section'); w.className = 'sheet'; w.id = 'warm'; w.innerHTML = `<header><h2>Warm-up</h2><span class="pg">something you know</span></header><div class="step"></div>`; $('.step', w).appendChild(qBlock({ ...C.warmup, id: C.id + '.warm', kind: 'warmup', concept: null })); m.appendChild(w); }
+  C.concepts.forEach((k, i) => { m.appendChild(renderConcept(k, i)); renderNotes(k); });
+  if (C.production) { const pr = document.createElement('section'); pr.className = 'sheet'; pr.id = 'prod'; pr.innerHTML = `<header><h2>Production question</h2><span class="pg">attempt before any answer unlocks</span></header><div class="step"></div>`; $('.step', pr).appendChild(qBlock({ ...C.production, id: C.id + '.prod', kind: 'production', concept: null })); m.appendChild(pr); }
+  if (C.review) m.appendChild(renderReview(C));
+}
+function renderRV() {
+  const r = rvRoute(), st = rvState();
+  let v = r.v; if (['quick', 'medium', 'detailed', 'week'].includes(v) && !st) v = 'start'; if (!hasMode(v)) v = 'start';
+  RV = v; RV_CH = r.ch || null; curK = null;
+  C = r.ch || { id: v, title: v, pages: D.scope || '', concepts: [] };
+  const isChunk = v === 'medium' || v === 'week';
+  const wk = v === 'week' ? (D.weeks || []).find(w => w.id === C.id) : null;
+  document.title = `${D.course} review · ${{ start: 'Start', quiz: 'Quiz', quick: '10 min', medium: '~1 hour', detailed: 'Detailed', week: wk ? wk.label : '' }[v]}`;
+  $('#deckTitle').textContent = `${D.course} · ${D.title}`;
+  $('#srcLine').innerHTML = isChunk ? `Source <b>${esc(C.file || D.file)}</b> · ${esc(pgLab(C.pages))} · ${esc(C.title)}` : `Source <b>${esc(D.file)}</b> · ${esc(D.scope || '')}`;
+  const tab = (id, lab, on) => !hasMode(id) ? '' : st || id === 'start' || id === 'quiz' ? `<a href="#${id}" class="${on ? 'on' : ''}">${lab}</a>` : `<span title="After the quiz or skip">${lab}</span>`;
+  $('#tabs').innerHTML = tab('start', 'Start', v === 'start') + tab('quiz', 'Recall quiz', v === 'quiz') + tab('quick', '10 min', v === 'quick') + tab('medium', '~1 hour', v === 'medium') + tab('detailed', 'Detailed', v === 'detailed' || v === 'week') + (wk ? `<a href="#${wk.id}" class="on">› ${esc(wk.label)}</a>` : '');
+  $('#cLab').textContent = { start: 'Quiz answered', quiz: 'Quiz answered', detailed: 'Quiz answered', quick: 'Cards flipped', medium: 'This chunk', week: 'This chunk' }[v];
+  $('#dLab').textContent = 'Quiz score';
+  $('#railBtn').hidden = !isChunk;
+  $('#rail').innerHTML = isChunk ? C.concepts.map((k, i) => `<a href="#${k.id}" data-k="${k.id}"><span class="dot"></span>${i + 1}. ${esc(plainText(k.title))}</a>`).join('') + (C.production ? `<a href="#prod"><span class="dot"></span>Production question</a>` : '') + (C.review ? `<a href="#review"><span class="dot"></span>Review sheet</a>` : '') : '';
+  const m = $('#content'); m.innerHTML = '';
+  ({ start: rvStart, quiz: rvQuiz, quick: rvQuick, detailed: rvDetailed, medium: rvChunk, week: rvChunk })[v](m);
+  paintProgress(); paintRail(); watchConcepts();
+}
+
+
+/* ---------- project mode: a system you built (story → architecture → components → requirements → defense) ---------- */
+const PROJECT = D.mode === 'project';
+const STL = { built: 'Built', partial: 'Partly built', designed: 'Designed, not built', missing: 'Missing' };
+const PJV = ['story', 'arch', 'components', 'check', 'defense'];
+function pjRoute() {
+  const h = location.hash.slice(1) || 'story';
+  const comp = chunks.find(c => c.id === 'components');
+  if (h === 'components') return { v: 'components', ch: comp };
+  if (PJV.includes(h)) return { v: h };
+  if (comp && comp.concepts.some(k => k.id === h)) return { v: 'components', ch: comp, anchor: h };
+  if (/^q-df-/.test(h)) return { v: 'defense', anchor: h };
+  return { v: 'story' };
+}
+const dfQ = () => D.defense?.questions || [];
+function pjPcts() {
+  const qs = dfQ(), pts = qs.reduce((a, q) => a + (q.pts || 1), 0) || 1;
+  const d = Math.round(100 * qs.reduce((a, q) => a + (S.progress['df.' + q.id]?.best || 0), 0) / pts);
+  const p = RV === 'components' && C ? chunkPct(C) : Math.round(100 * qs.filter(q => tried('df.' + q.id)).length / (qs.length || 1));
+  return [p, d];
+}
+const PJNAV = [
+  { id: 'arch', t: 'Architecture', d: 'Follow one run through the system, box by box, with the course pattern behind each.' },
+  { id: 'components', t: 'Components', d: 'Every box: what it does, why it is built that way, LLM or code, file, owner, status, the honest limit.' },
+  { id: 'check', t: 'Requirements', d: 'What the course (or client) asks for, and where the project stands on each item, with evidence.' },
+  { id: 'defense', t: 'Mock defense', d: 'The questions you will be asked, graded on what you answer.' }];
+function pjStory(m) {
+  const st = D.story || {};
+  const s = document.createElement('section'); s.className = 'sheet'; s.id = 'story';
+  s.innerHTML = `<header><h2>${esc(D.heading || D.title)}</h2><span class="pg">${esc(D.scope || '')}</span></header>
+  ${D.intro ? `<div class="step plain">${D.intro}</div>` : ''}
+  ${(st.sections || []).map(x => `<div class="step"><div class="lbl">${esc(x.title)}</div>${x.html}</div>`).join('')}
+  <div class="step"><div class="lbl">Go deeper</div><div class="navc">${PJNAV.map(x => `<a class="mode" href="#${x.id}"><b>${x.t}</b><span class="d">${x.d}</span></a>`).join('')}</div></div>`;
+  math(s); m.appendChild(s);
+}
+function pjArch(m) {
+  const a = D.arch || {};
+  const s = document.createElement('section'); s.className = 'sheet'; s.id = 'arch';
+  s.innerHTML = `<header><h2>${esc(a.title || 'Architecture')}</h2><span class="pg">${esc(a.source || '')}</span></header>${a.intro ? `<div class="step plain">${a.intro}</div>` : ''}<div class="step"><div data-v></div></div>${(a.after || []).map(x => `<div class="step"><div class="lbl">${esc(x.title)}</div>${x.html}</div>`).join('')}`;
+  math(s); m.appendChild(s);
+  V.graph($('[data-v]', s), { ...a, dir: a.dir || 'TB', dirNarrow: 'TB' });
+}
+function pjCheck(m) {
+  const c = D.checklist || {};
+  (c.groups || []).forEach((g, gi) => {
+    const s = document.createElement('section'); s.className = 'sheet'; if (!gi) s.id = 'check';
+    const n = k => g.items.filter(x => x.status === k).length;
+    s.innerHTML = `<header><h2>${esc(g.name)}</h2><span class="pg">${esc(g.source || '')}</span></header>${!gi && c.intro ? `<div class="step plain">${c.intro}</div>` : ''}${g.note ? `<div class="step small" style="font-size:15px">${g.note}</div>` : ''}
+    <div class="step"><div class="scroll"><table class="ck"><thead><tr><th>Requirement</th><th>Status</th><th>Where / evidence</th></tr></thead><tbody>${g.items.map(x => `<tr><td><b>${x.item}</b>${x.req ? `<div class="say">${x.req}</div>` : ''}</td><td><span class="stp ${x.status}">${STL[x.status] || x.status}</span></td><td>${x.evidence || ''}${x.say ? `<div class="say"><b>Say:</b> ${x.say}</div>` : ''}</td></tr>`).join('')}</tbody></table></div>
+    <p class="small" style="margin:10px 0 0">${['built', 'partial', 'designed', 'missing'].filter(n).map(k => `${n(k)} ${STL[k].toLowerCase()}`).join(' · ')}</p></div>`;
+    math(s); m.appendChild(s);
+  });
+}
+function pjDefense(m) {
+  const s = document.createElement('section'); s.className = 'sheet'; s.id = 'defense';
+  s.innerHTML = `<header><h2>Mock defense</h2><span class="pg">${dfQ().length} questions · graded</span></header><div class="step small" style="font-size:15px">${D.defense?.intro || 'Answer the way you would out loud: the claim first, then the evidence (file, test, number). Press <b>?</b> when unsure.'}</div><div class="step" data-df></div>`;
+  const box = $('[data-df]', s);
+  dfQ().forEach(q => box.appendChild(qBlock({ ...q, id: 'df.' + q.id, kind: 'defense', concept: { id: 'df.' + q.id, title: q.tag || 'defense', pages: D.scope || '', plain: q.answer } })));
+  math(s); m.appendChild(s);
+}
+function renderPJ() {
+  const r = pjRoute(), v = r.v;
+  RV = v; RV_CH = r.ch || null; curK = null;
+  C = r.ch || { id: v, title: v, pages: D.scope || '', concepts: [] };
+  const isChunk = v === 'components';
+  document.title = `${D.title} · ${{ story: 'Story', arch: 'Architecture', components: 'Components', check: 'Requirements', defense: 'Mock defense' }[v]}`;
+  $('#deckTitle').textContent = D.course ? `${D.course} · ${D.title}` : D.title;
+  $('#srcLine').innerHTML = `Source <b>${esc(D.file)}</b>${D.scope ? ' · ' + esc(D.scope) : ''}`;
+  $('#tabs').innerHTML = [['story', 'Story'], ['arch', 'Architecture'], ['components', 'Components'], ['check', D.checklist?.tab || 'Requirements'], ['defense', 'Mock defense']].map(([id, lab]) => `<a href="#${id}" class="${v === id ? 'on' : ''}">${lab}</a>`).join('');
+  $('#cLab').textContent = isChunk ? 'Checks tried' : 'Defense answered'; $('#dLab').textContent = 'Defense score';
+  $('#railBtn').hidden = !isChunk;
+  $('#rail').innerHTML = isChunk ? C.concepts.map((k, i) => `<a href="#${k.id}" data-k="${k.id}"><span class="dot"></span>${i + 1}. ${esc(plainText(k.title))}</a>`).join('') : '';
+  const m = $('#content'); m.innerHTML = '';
+  ({ story: pjStory, arch: pjArch, check: pjCheck, defense: pjDefense, components: mm => C.concepts.forEach((k, i) => { mm.appendChild(renderConcept(k, i)); renderNotes(k); }) })[v](m);
+  paintProgress(); paintRail(); watchConcepts();
+}
+
+/* ---------- chrome ---------- */
+$('#railBtn').onclick = () => { UI.outline = !UI.outline; saveUI(); paintRail(); };
+$('#rail').addEventListener('click', e => { if (e.target.closest('a') && window.innerWidth <= 1100) { UI.outline = false; saveUI(); paintRail(); } });
+const side = $('#side');
+$('#fab').onclick = () => { side.classList.add('open'); $('#sideIn').focus(); };
+$('#sideClose').onclick = () => side.classList.remove('open');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { side.classList.remove('open'); if (window.innerWidth <= 1100 && UI.outline) { UI.outline = false; saveUI(); paintRail(); } } });
+$('#sideForm').addEventListener('submit', e => { e.preventDefault(); askThread(curK || C.concepts[0] || RVK, $('#sideThread'), $('#sideIn'), true); });
+window.addEventListener('hashchange', () => { if (PROJECT) { const r = pjRoute(); if (r.v !== RV || (r.ch || null) !== (RV_CH || null)) { renderPJ(); if (!r.anchor) window.scrollTo(0, 0); } if (r.anchor) document.getElementById(r.anchor)?.scrollIntoView(); return; } if (REVIEW) { const r = rvRoute(); const same = r.v === RV && (r.ch || null) === (RV_CH || null); if (!same) { renderRV(); if (!r.anchor) window.scrollTo(0, 0); } if (r.anchor) document.getElementById(r.anchor)?.scrollIntoView(); return; } const before = C; const nxt = route(); if (nxt !== before) { render(); window.scrollTo(0, 0); } });
+new MutationObserver(() => { mmReady = null; render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- boot ---------- */
+lsLoad();
+render();
+const timeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+(async () => {
+  const use = n => window.claude?.use ? timeout(window.claude.use(n), 10000).catch(() => null) : Promise.resolve(null);
+  [sample, tts, dict, db] = await Promise.all([use('sample'), use('tts'), use('dictation'), use('db')]);
+  if (dict) { dict.onFinal(({ text }) => { if (dictTarget) { dictTarget.value += (dictTarget.value && !/\s$/.test(dictTarget.value) ? ' ' : '') + text; dictTarget.dispatchEvent(new Event('input')); } }); dict.onState(({ state }) => { if (dictBtn) dictBtn.classList.toggle('on', state === 'listening'); if (state !== 'listening') dictBtn = null; }); }
+  if (tts) tts.onState(({ state }) => { if (state === 'idle') document.querySelectorAll('[data-a=spk].on').forEach(b => b.classList.remove('on')); });
+  const msgs = [];
+  if (db) {
+    try {
+      const [ps, ns] = await Promise.all([timeout(db.collection('progress').get(), 10000), timeout(db.collection('notes').get(), 10000)]);
+      if (ps) ps.docs.forEach(d => { const v = d.data(); if (v && v.qid) { const loc = S.progress[v.qid]; const remote = JSON.parse(JSON.stringify(v)); if (!loc || (remote.attempts || []).length >= (loc.attempts || []).length) S.progress[v.qid] = { ...remote, draft: loc?.draft ?? remote.draft }; } });
+      if (ns) ns.docs.forEach(d => { S.notes[d.id] = JSON.parse(JSON.stringify(d.data() || {})); });
+      if (!ps) msgs.push('Saved progress could not be loaded yet; new answers are kept on this device.');
+    } catch (e) { msgs.push('Saved progress could not be loaded (' + (e.code || 'error') + ').'); }
+  } else msgs.push('Progress is kept on this device only in this view.');
+  if (!sample) msgs.push('Claude grading is off in this view: you will self-check against model answers.');
+  setStatus(msgs.join(' '));
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+})();
+}
+</script>
+</body>
+</html>

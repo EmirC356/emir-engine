@@ -1,0 +1,390 @@
+{
+ "id": "demo-gs101-w3",
+ "course": "GS 101",
+ "short": "W3",
+ "title": "Week 3: Shortest paths",
+ "file": "GS101-week3.pdf (fictional)",
+ "pages": 24,
+ "plan": [
+  {
+   "id": "c1",
+   "pages": "4–12",
+   "n": 9,
+   "title": "BFS and Dijkstra"
+  },
+  {
+   "id": "c2",
+   "pages": "13–22",
+   "n": 10,
+   "title": "Negative edges, Bellman-Ford"
+  }
+ ],
+ "chunks": [
+  {
+   "id": "c1",
+   "pages": "4–12",
+   "title": "BFS and Dijkstra",
+   "warmup": {
+    "q": "What does a queue return first: the item added first or last?",
+    "pts": 1,
+    "answer": "The item added first (first in, first out).",
+    "rubric": "1 pt: first in, first out."
+   },
+   "concepts": [
+    {
+     "id": "c1k1",
+     "title": "BFS finds fewest-edge paths",
+     "pages": "4–7",
+     "plain": "<p>Breadth-first search explores a graph in <b>rings</b>: first every node one edge away, then every node two edges away, and so on. A queue keeps that order: nodes found earlier are expanded earlier.</p><p>Analogy: news spreading through friends. Day 1 your friends hear it, day 2 their friends, day 3 theirs. The day someone hears it is their distance from you.</p>",
+     "read": "Breadth first search explores in rings: first everything one edge away, then two edges away. A queue keeps the order. The ring a node is found in is its distance in edges.",
+     "visual": {
+      "kind": "graph",
+      "title": "BFS from A: rings by number of edges",
+      "nodes": [
+       {
+        "id": "A",
+        "label": "A"
+       },
+       {
+        "id": "B",
+        "label": "B"
+       },
+       {
+        "id": "C",
+        "label": "C"
+       },
+       {
+        "id": "D",
+        "label": "D"
+       },
+       {
+        "id": "E",
+        "label": "E"
+       }
+      ],
+      "edges": [
+       {
+        "a": "A",
+        "b": "B"
+       },
+       {
+        "a": "A",
+        "b": "C"
+       },
+       {
+        "a": "C",
+        "b": "B"
+       },
+       {
+        "a": "B",
+        "b": "D"
+       },
+       {
+        "a": "C",
+        "b": "D"
+       },
+       {
+        "a": "D",
+        "b": "E"
+       }
+      ],
+      "steps": [
+       {
+        "on": [
+         "A"
+        ],
+        "text": "Distance 0: start at A."
+       },
+       {
+        "on": [
+         "B",
+         "C"
+        ],
+        "text": "Distance 1: A's neighbours B and C join the queue."
+       },
+       {
+        "on": [
+         "D"
+        ],
+        "text": "Distance 2: D is reached from B (or C)."
+       },
+       {
+        "on": [
+         "E"
+        ],
+        "text": "Distance 3: E is reached from D."
+       }
+      ]
+     },
+     "meaning": {
+      "q": "Why must BFS use a queue rather than a stack?",
+      "pts": 1,
+      "answer": "A queue expands nodes in the order they were found, so all distance-1 nodes are expanded before any distance-2 node. A stack would dive deep first (that's DFS).",
+      "rubric": "1 pt: order found = order expanded / rings kept intact.",
+      "hint": "Think about which node gets expanded next."
+     },
+     "formula": "$$d(v) = d(u) + 1 \\quad \\text{when } v \\text{ is first discovered from } u$$",
+     "symbols": [
+      [
+       "$d(v)$",
+       "number of edges on the shortest path from the start to $v$",
+       "integer"
+      ],
+      [
+       "$u$",
+       "the node being expanded",
+       ""
+      ]
+     ],
+     "worked": {
+      "given": "Graph: A–B, A–C, B–D, C–D, D–E. Start at A.<br>Step 1: expand A → B and C get $d=1$; queue = [B, C].",
+      "q": "Continue BFS. Give $d$ for D and E and the final order nodes leave the queue.",
+      "pts": 2,
+      "answer": "Expand B → D gets d = 2; queue [C, D]. Expand C → D already seen. Expand D → E gets d = 3. Order: A, B, C, D, E. d(D) = 2, d(E) = 3.",
+      "rubric": "1 pt d(D) = 2 and d(E) = 3. 1 pt order A, B, C, D, E.",
+      "hint": "A node gets its distance the first time it is seen, never later.",
+      "step": "Expand B next: which unseen neighbour does it add?"
+     },
+     "checks": [
+      {
+       "q": "BFS on a weighted graph returns A→B (one edge, weight 4) as the path from A to B. Is that the cheapest path in the weighted graph above? Explain.",
+       "pts": 2,
+       "tag": "explain",
+       "answer": "No. BFS counts edges, not weights. A→C→B costs 1 + 2 = 3 < 4. For weights you need Dijkstra.",
+       "rubric": "1 pt no, with the 3 < 4 path. 1 pt BFS counts edges not weights."
+      }
+     ],
+     "traps": [
+      {
+       "at": "check",
+       "text": "BFS gives shortest paths only when every edge costs the same."
+      }
+     ]
+    },
+    {
+     "id": "c1k2",
+     "title": "Dijkstra: always finalize the closest unfinished node",
+     "pages": "8–12",
+     "plain": "<p>With weights, rings don't work. Dijkstra keeps a <b>tentative distance</b> for every node and repeatedly finalizes the unfinished node with the smallest one. Finalizing is safe because every other route would have to pass through a node that is already farther away.</p><p>When a node is finalized, it <b>relaxes</b> its edges: if going through it is cheaper, the neighbour's tentative distance drops.</p>",
+     "read": "Dijkstra keeps a tentative distance for every node, repeatedly finalizes the closest unfinished one, and relaxes its edges: if going through it is cheaper, the neighbour's distance drops.",
+     "visual": {
+      "kind": "matrices",
+      "title": "Dijkstra from A on the weighted graph",
+      "intro": "Edges: A–B 4, A–C 1, C–B 2, B–D 1, C–D 5, D–E 3. Press <b>Next step</b>.",
+      "stages": [
+       {
+        "title": "finalize A (0)",
+        "rows": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E"
+        ],
+        "cols": [
+         "dist",
+         "via"
+        ],
+        "cells": [
+         [
+          "0",
+          "–"
+         ],
+         [
+          "4",
+          "A"
+         ],
+         [
+          "1",
+          "A"
+         ],
+         [
+          "∞",
+          ""
+         ],
+         [
+          "∞",
+          ""
+         ]
+        ],
+        "note": "A's edges give B = 4 and C = 1."
+       },
+       {
+        "title": "finalize C (1)",
+        "rows": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E"
+        ],
+        "cols": [
+         "dist",
+         "via"
+        ],
+        "cells": [
+         [
+          "0",
+          "–"
+         ],
+         [
+          "3",
+          "C"
+         ],
+         [
+          "1",
+          "A"
+         ],
+         [
+          "6",
+          "C"
+         ],
+         [
+          "∞",
+          ""
+         ]
+        ],
+        "note": "Through C: B drops 4 → 3, D becomes 6."
+       },
+       {
+        "title": "finalize B (3)",
+        "rows": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E"
+        ],
+        "cols": [
+         "dist",
+         "via"
+        ],
+        "cells": [
+         [
+          "0",
+          "–"
+         ],
+         [
+          "3",
+          "C"
+         ],
+         [
+          "1",
+          "A"
+         ],
+         [
+          "4",
+          "B"
+         ],
+         [
+          "∞",
+          ""
+         ]
+        ],
+        "note": "Through B: D drops 6 → 4."
+       },
+       {
+        "title": "finalize D (4), then E (7)",
+        "rows": [
+         "A",
+         "B",
+         "C",
+         "D",
+         "E"
+        ],
+        "cols": [
+         "dist",
+         "via"
+        ],
+        "cells": [
+         [
+          "0",
+          "–"
+         ],
+         [
+          "3",
+          "C"
+         ],
+         [
+          "1",
+          "A"
+         ],
+         [
+          "4",
+          "B"
+         ],
+         [
+          "7",
+          "D"
+         ]
+        ],
+        "note": "Final: A 0, C 1, B 3, D 4, E 7. Path to E: A → C → B → D → E."
+       }
+      ]
+     },
+     "meaning": {
+      "q": "In one sentence: what does 'relax an edge u→v' do?",
+      "pts": 1,
+      "answer": "If d(u) + w(u,v) is smaller than v's current tentative distance, lower v's distance to that and record u as its predecessor.",
+      "rubric": "1 pt compare-and-lower with the edge weight.",
+      "hint": "Is going through u cheaper?"
+     },
+     "formula": "$$d(v) \\leftarrow \\min\\big(d(v),\\ d(u) + w(u,v)\\big)$$",
+     "symbols": [
+      [
+       "$w(u,v)$",
+       "weight of the edge from $u$ to $v$",
+       "≥ 0"
+      ],
+      [
+       "$d(v)$",
+       "tentative distance from the start to $v$",
+       ""
+      ]
+     ],
+     "worked": {
+      "given": "Same graph, but start at C.<br>Step 1: finalize C (0): A = 1, B = 2, D = 5.",
+      "q": "Finish Dijkstra from C. Final distances?",
+      "pts": 2,
+      "answer": "Finalize A (1): B stays 2 (1 + 4 = 5 > 2). Finalize B (2): D = min(5, 3) = 3. Finalize D (3): E = 6. Final: C 0, A 1, B 2, D 3, E 6.",
+      "rubric": "1 pt D = 3 via B. 1 pt all final distances.",
+      "hint": "Next, finalize the smallest unfinished distance.",
+      "step": "Finalize A (1): does going through A improve B?"
+     },
+     "checks": [
+      {
+       "q": "Why does Dijkstra fail if an edge can be negative? Give a 3-node example.",
+       "pts": 2,
+       "tag": "explain",
+       "answer": "A finalized node could later get cheaper through a negative edge. Example: A→B 2, A→C 3, C→B −2. Dijkstra finalizes B at 2, but A→C→B costs 1.",
+       "rubric": "1 pt reason (finalized too early). 1 pt valid example."
+      }
+     ],
+     "traps": [
+      {
+       "at": "notation",
+       "text": "Finalize by smallest <b>tentative distance</b>, not by smallest edge weight from the last node."
+      }
+     ]
+    }
+   ],
+   "production": {
+    "q": "Graph: S–X 2, S–Y 6, X–Y 3, X–Z 7, Y–Z 1. (a) Run Dijkstra from S and give every distance. (b) Would BFS give the same path to Z? Why?",
+    "pts": 4,
+    "answer": "(a) S 0, X 2, Y 5 (via X), Z 6 (via Y). (b) No: BFS picks fewest edges, e.g. S→X→Z or S→Y→Z (2 edges), costing 9 or 7, not the cheapest 6 (S→X→Y→Z, 3 edges).",
+    "rubric": "2 pts all distances. 1 pt BFS path differs. 1 pt reason (edges vs weights).",
+    "hint": "Keep a table of tentative distances."
+   },
+   "review": {
+    "formulas": [
+     "BFS: $d(v) = d(u) + 1$ on first discovery",
+     "Relax: $d(v) \\leftarrow \\min(d(v),\\ d(u) + w(u,v))$"
+    ],
+    "points": [
+     "BFS = fewest edges; Dijkstra = least total weight, with non-negative weights.",
+     "Finalize the smallest tentative distance, then relax its edges."
+    ]
+   }
+  }
+ ]
+}

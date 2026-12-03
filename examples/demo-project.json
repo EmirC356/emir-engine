@@ -1,0 +1,383 @@
+{
+ "id": "demo-inbox-bot",
+ "mode": "project",
+ "title": "Inbox Triage Bot (demo)",
+ "pageTitle": "Demo project: Inbox Triage Bot",
+ "heading": "Inbox Triage Bot",
+ "file": "fictional repo docs",
+ "scope": "demo snapshot",
+ "intro": "<p>A fictional support-inbox assistant, used to show the project mode. It classifies incoming emails, drafts replies from a knowledge base, checks drafts in code, and sends anything risky to a human.</p>",
+ "story": {
+  "sections": [
+   {
+    "title": "The problem",
+    "html": "<p>A small team answers 300 support emails a day; half are the same ten questions.</p>"
+   },
+   {
+    "title": "Why an LLM, and why code around it",
+    "html": "<p>Reading free text and writing replies needs an LLM. Deciding what may be sent without a human is a policy, so it's code.</p>"
+   },
+   {
+    "title": "Where it stands",
+    "html": "<ul><li><b>Built:</b> classifier, policy gate, draft writer, checker, review queue.</li><li><b>Designed:</b> learning from human edits.</li></ul>"
+   }
+  ]
+ },
+ "arch": {
+  "title": "Architecture: follow one email through",
+  "source": "docs/architecture.md (fictional)",
+  "dir": "TB",
+  "minWidth": 600,
+  "intro": "<p>Purple = LLM, grey = code, green = tool, orange = human, amber = document. Dashed = designed, not built.</p>",
+  "legend": [
+   [
+    "llm",
+    "LLM"
+   ],
+   [
+    "code",
+    "code"
+   ],
+   [
+    "tool",
+    "tool"
+   ],
+   [
+    "human",
+    "human"
+   ],
+   [
+    "doc",
+    "document"
+   ],
+   [
+    "planned",
+    "designed, not built"
+   ]
+  ],
+  "nodes": [
+   {
+    "id": "IN",
+    "label": "Incoming email",
+    "shape": "pill",
+    "tone": "human"
+   },
+   {
+    "id": "CL",
+    "label": "Classifier",
+    "tone": "llm"
+   },
+   {
+    "id": "PG",
+    "label": "Policy gate",
+    "tone": "code",
+    "shape": "diamond"
+   },
+   {
+    "id": "KB",
+    "label": "Knowledge base",
+    "tone": "doc",
+    "shape": "db"
+   },
+   {
+    "id": "DW",
+    "label": "Draft writer",
+    "tone": "llm"
+   },
+   {
+    "id": "CK",
+    "label": "Checker",
+    "tone": "code",
+    "shape": "diamond"
+   },
+   {
+    "id": "HQ",
+    "label": "Human review queue",
+    "tone": "human",
+    "shape": "queue"
+   },
+   {
+    "id": "SD",
+    "label": "Send",
+    "tone": "tool"
+   },
+   {
+    "id": "FL",
+    "label": "Learn from edits",
+    "tone": "llm",
+    "status": "planned"
+   }
+  ],
+  "edges": [
+   {
+    "a": "IN",
+    "b": "CL"
+   },
+   {
+    "a": "CL",
+    "b": "PG"
+   },
+   {
+    "a": "PG",
+    "b": "HQ",
+    "label": "refund / legal / angry"
+   },
+   {
+    "a": "PG",
+    "b": "DW",
+    "label": "routine"
+   },
+   {
+    "a": "KB",
+    "b": "DW",
+    "dotted": true
+   },
+   {
+    "a": "DW",
+    "b": "CK"
+   },
+   {
+    "a": "CK",
+    "b": "DW",
+    "label": "fail ≤ 2"
+   },
+   {
+    "a": "CK",
+    "b": "SD",
+    "label": "pass"
+   },
+   {
+    "a": "CK",
+    "b": "HQ",
+    "label": "2 fails"
+   },
+   {
+    "a": "HQ",
+    "b": "FL",
+    "dotted": true
+   }
+  ],
+  "steps": [
+   {
+    "on": [
+     "IN",
+     "CL"
+    ],
+    "title": "1 · Classify",
+    "text": "An LLM labels the email (topic, sentiment) as JSON checked against a schema."
+   },
+   {
+    "on": [
+     "PG"
+    ],
+    "title": "2 · Gate",
+    "text": "Code decides: refunds, legal words or angry sentiment go straight to a human."
+   },
+   {
+    "on": [
+     "DW",
+     "KB"
+    ],
+    "title": "3 · Draft",
+    "text": "An LLM drafts a reply using only knowledge-base articles, each cited."
+   },
+   {
+    "on": [
+     "CK"
+    ],
+    "title": "4 · Check",
+    "text": "Code checks every cited article exists and no price or date is invented. Fail → redraft, at most 2 times."
+   },
+   {
+    "on": [
+     "SD",
+     "HQ"
+    ],
+    "title": "5 · Send or escalate",
+    "text": "Pass → send. Otherwise a human decides."
+   },
+   {
+    "on": [
+     "FL"
+    ],
+    "title": "6 · Learn (design)",
+    "text": "Human edits would become examples for the drafter. Not built."
+   }
+  ]
+ },
+ "checklist": {
+  "tab": "Requirements",
+  "intro": "<p>The client's requirements and where the project stands.</p>",
+  "groups": [
+   {
+    "name": "Client requirements",
+    "source": "brief (fictional)",
+    "items": [
+     {
+      "item": "Never send a refund promise without a human",
+      "status": "built",
+      "evidence": "Policy gate routes refund topics to the queue; tested.",
+      "req": "hard rule"
+     },
+     {
+      "item": "Every factual claim cites an article",
+      "status": "built",
+      "evidence": "Checker rejects drafts with uncited claims."
+     },
+     {
+      "item": "Answer 50% of routine emails automatically",
+      "status": "partial",
+      "evidence": "Pipeline works; rate not measured yet.",
+      "say": "Not measured yet; the pilot week will tell."
+     },
+     {
+      "item": "Improve from human edits",
+      "status": "designed",
+      "evidence": "Design only.",
+      "say": "Planned after the pilot."
+     }
+    ]
+   }
+  ]
+ },
+ "defense": {
+  "questions": [
+   {
+    "id": "gate",
+    "q": "Why is the policy gate code and not part of the LLM prompt?",
+    "answer": "It's a hard rule with legal risk. Code is predictable and testable; a prompt instruction can be ignored.",
+    "rubric": "1 pt predictability/testing. 1 pt risk of prompt being ignored.",
+    "pts": 2
+   },
+   {
+    "id": "check",
+    "q": "How do you stop the drafter from inventing a price?",
+    "answer": "The checker compares every number and date in the draft with the cited article in code; mismatches fail the draft.",
+    "rubric": "2 pts check against the source in code.",
+    "pts": 2
+   },
+   {
+    "id": "rate",
+    "q": "What's your automation rate?",
+    "answer": "Not measured yet. The pipeline runs end to end; the pilot week will measure it.",
+    "rubric": "2 pts honest: not measured, with plan.",
+    "pts": 2
+   }
+  ]
+ },
+ "chunks": [
+  {
+   "id": "components",
+   "title": "Components",
+   "pages": "docs",
+   "file": "fictional repo docs",
+   "concepts": [
+    {
+     "id": "cl",
+     "title": "Classifier",
+     "pages": "classify.py",
+     "status": "built",
+     "facts": [
+      [
+       "Kind",
+       "LLM + schema"
+      ],
+      [
+       "Output",
+       "topic, sentiment"
+      ]
+     ],
+     "plain": "<p>Labels each email so the gate can route it.</p>",
+     "mine": true,
+     "checks": [
+      {
+       "q": "What happens if the classifier returns invalid JSON?",
+       "answer": "It retries once; if still invalid, the email goes to the human queue.",
+       "rubric": "1 pt retry. 1 pt fallback to human.",
+       "pts": 2
+      }
+     ]
+    },
+    {
+     "id": "pg",
+     "title": "Policy gate",
+     "pages": "gate.py",
+     "status": "built",
+     "facts": [
+      [
+       "Kind",
+       "Code, 0 tokens"
+      ],
+      [
+       "Routes",
+       "refund, legal, angry → human"
+      ]
+     ],
+     "plain": "<p>The one place that decides what may skip a human.</p>",
+     "mine": false
+    },
+    {
+     "id": "dw",
+     "title": "Draft writer",
+     "pages": "draft.py",
+     "status": "built",
+     "facts": [
+      [
+       "Kind",
+       "LLM"
+      ],
+      [
+       "Reads",
+       "email + knowledge-base articles"
+      ]
+     ],
+     "plain": "<p>Writes a reply citing articles.</p>",
+     "mine": true,
+     "traps": [
+      {
+       "at": "plain",
+       "label": "Don't oversell.",
+       "text": "Quality is only spot-checked so far."
+      }
+     ]
+    },
+    {
+     "id": "ck",
+     "title": "Checker",
+     "pages": "check.py",
+     "status": "built",
+     "facts": [
+      [
+       "Kind",
+       "Code"
+      ],
+      [
+       "Checks",
+       "citations exist; numbers match the source"
+      ]
+     ],
+     "plain": "<p>Grounded verification before sending.</p>",
+     "mine": false
+    },
+    {
+     "id": "fl",
+     "title": "Learn from edits",
+     "pages": "—",
+     "status": "designed",
+     "facts": [
+      [
+       "Kind",
+       "LLM"
+      ],
+      [
+       "Status",
+       "design only"
+      ]
+     ],
+     "plain": "<p>Human edits become examples for the drafter.</p>",
+     "mine": false
+    }
+   ]
+  }
+ ]
+}
